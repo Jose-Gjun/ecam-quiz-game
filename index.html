@@ -173,8 +173,21 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 .char-opt span{display:block;font-size:12px;font-weight:800;line-height:1.25}
 .char-opt.on{border-color:var(--purple);background:var(--card);transform:scale(1.04);box-shadow:var(--shadow)}
 .char-group{font-weight:900;font-size:14px;text-align:left;margin:14px 0 2px;color:var(--muted)}
+/* Random buttons share the right edge: name dice, then dress-up Surprise.
+   Clear sits just left of Surprise, like Cancel beside the main action. */
+.name-row{display:flex;gap:8px}
+.name-row input{flex:1;min-width:0}
+.name-row .btn{flex:none;min-width:56px;min-height:48px}
+.dress-head{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:16px;text-align:left}
+.dress-head label.f{margin:0;flex:1 1 220px}
+.dress-actions{display:flex;gap:8px;justify-content:flex-end;margin-left:auto}
+.dress-actions .btn{min-height:48px;padding:11px 16px;white-space:nowrap}
 .dressup{display:grid;grid-template-columns:190px 1fr;gap:18px;margin-top:12px;text-align:left}
-@media(max-width:640px){.dressup{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .dressup{grid-template-columns:1fr}
+  .dress-actions{flex:1 1 100%;margin-left:0}
+  .dress-actions .btn{flex:1 1 0;padding:11px 8px}
+}
 .dress-preview{text-align:center}
 .preview-stage{width:168px;height:168px;margin:0 auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 38%,#fff 0 46%,#d9f4f0 47% 68%,#f3e2ff 69% 100%);border:3px dashed var(--line)}
@@ -2806,13 +2819,13 @@ function charGridHTML(kind){
 function dressUpHTML(){
   var worn=OUTFIT_SLOTS.filter(function(slot){return player.outfit[slot.id]!=="none"})
     .map(function(slot){var o=outfitOption(slot.id,player.outfit[slot.id]);return L(o.en,o.zh)});
-  return '<label class="f" style="text-align:left">'+L("Dress up your character","幫你的角色打扮")+
+  return '<div class="dress-head"><label class="f">'+L("Dress up your character","幫你的角色打扮")+
     ' <span class="muted small">'+L("(up to 4 items)","（最多 4 件）")+"</span></label>"+
+    '<div class="dress-actions"><button class="btn ghost" id="clearOutfit">'+L("Clear","全部脫下")+"</button>"+
+    '<button class="btn ghost" id="randomOutfit">🎲 '+L("Surprise me","隨機搭配")+"</button></div></div>"+
     '<div class="dressup"><div class="dress-preview"><div class="preview-stage">'+charSVG(player.char,"",player.outfit)+"</div>"+
     '<p class="pv-name">'+esc(player.name||L(charById(player.char).en,charById(player.char).zh))+"</p>"+
-    '<p class="pv-list">'+(worn.length?esc(worn.join(" · ")):L("No outfit yet — pick something fun!","還沒打扮，選點好玩的吧！"))+"</p>"+
-    '<div class="btnrow" style="justify-content:center"><button class="btn ghost" id="randomOutfit">🎲 '+L("Surprise me","隨機搭配")+"</button>"+
-    '<button class="btn ghost" id="clearOutfit">'+L("Clear","全部脫下")+"</button></div></div>"+
+    '<p class="pv-list">'+(worn.length?esc(worn.join(" · ")):L("No outfit yet — pick something fun!","還沒打扮，選點好玩的吧！"))+"</p></div>"+
     "<div>"+OUTFIT_SLOTS.map(function(slot){
       return '<div class="slot-group"><span>'+L(slot.en,slot.zh)+'</span><div class="slot-opts">'+
         slot.options.map(function(o){
@@ -2878,8 +2891,8 @@ function viewStudentJoin(){
         "主持人可能已關閉這個房間。你仍可嘗試加入，老師重新開啟後你就會進入。")+"</div>":"")+
     reconnectBannerHTML()+
     '<label class="f" for="playerName" style="text-align:left">'+L("Your name","你的名字")+'</label>'+
-    '<div style="display:flex;gap:8px"><input type="text" id="playerName" maxlength="20" placeholder="'+L("e.g. Alex","例：小安")+'" value="'+esc(player.name)+'" style="flex:1">'+
-    '<button class="btn ghost" id="diceName" aria-label="'+L("Random nickname","隨機暱稱")+'">🎲</button></div>'+
+    '<div class="name-row"><input type="text" id="playerName" maxlength="20" placeholder="'+L("e.g. Alex","例：小安")+'" value="'+esc(player.name)+'">'+
+    '<button class="btn ghost" id="diceName" title="'+L("Random nickname","隨機暱稱")+'" aria-label="'+L("Random nickname","隨機暱稱")+'">🎲</button></div>'+
     '<label class="f" style="text-align:left">'+L("Choose your character","選你的角色")+"</label>"+
     '<p class="char-group">'+L("Animals","動物")+"</p>"+charGridHTML("animal")+
     '<p class="char-group">'+L("Fruits","水果")+"</p>"+charGridHTML("fruit")+
