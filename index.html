@@ -131,8 +131,8 @@ input[type=file]{width:100%;padding:10px 0;min-height:44px}
 @media (prefers-color-scheme:dark){.notice.warn{background:#4a3405;color:#ffe1a8}.notice.err{background:#571b14;color:#ffc9c2}}
 code.payload{display:block;word-break:break-all;background:var(--card2);border:2px dashed var(--line);border-radius:12px;
   padding:12px;font-size:12px;max-height:110px;overflow:auto;margin-top:8px}
-.qrbox{text-align:center;background:#fff;border-radius:20px;padding:18px;border:2px solid var(--line)}
-.qrbox svg{width:min(540px,92vw);height:auto;display:block;margin:0 auto}
+.qrbox{text-align:center;background:#fff;border-radius:18px;padding:12px;border:2px solid var(--line)}
+.qrbox svg{width:min(240px,72vw);height:auto;display:block;margin:0 auto}
 .pic-meta{margin-top:8px;line-height:1.55}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 @media(max-width:720px){.steps{grid-template-columns:1fr}}
@@ -200,8 +200,8 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 .board-row svg.av{width:44px;height:44px;flex:none}
 .board-row .nm{flex:1;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board-row .sc{font-family:var(--font-display);font-weight:800;font-size:19px}
-.lobby-grid{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px}
-.lobby-p{text-align:center;width:86px}
+.lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px;margin-top:18px;width:100%}
+.lobby-p{text-align:center;min-width:0}
 .lobby-p svg{width:62px;height:62px}
 .lobby-p span{display:block;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:30px auto 6px;max-width:620px}
@@ -256,10 +256,32 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 /* live room */
 .host-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:16px;margin-top:26px;align-items:start}
 @media(max-width:820px){.host-grid{grid-template-columns:1fr}}
-.room-grid{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:16px;margin-top:16px;align-items:start}
-@media(max-width:860px){.room-grid{grid-template-columns:1fr}}
 .pin-big{font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:.14em;margin:14px 0 2px;color:var(--purple-d)}
 @media (prefers-color-scheme:dark){.pin-big{color:#d6bcff}}
+/* Kahoot-style lobby: join bar on top, participants below full width */
+.joinbar{display:grid;grid-template-columns:264px minmax(0,1fr) 248px;gap:20px;align-items:center;margin-top:16px}
+.joinbar-qr{text-align:center}
+.joinbar-qr .qrbox{padding:10px}
+.joinbar-qr .qrbox svg{width:min(228px,68vw)}
+.joinbar-main{min-width:0;text-align:left}
+.join-label{font-weight:900;font-size:15px;color:var(--muted)}
+.join-url{font-family:var(--font-display);font-weight:800;font-size:clamp(19px,3.2vw,28px);line-height:1.25;word-break:break-all;margin:2px 0 12px}
+.pin-huge{font-family:var(--font-display);font-weight:800;font-size:clamp(46px,7vw,72px);letter-spacing:.14em;line-height:1.05;color:var(--purple-d)}
+@media (prefers-color-scheme:dark){.pin-huge{color:#fff}}
+.joinbar-start{text-align:center}
+.joinbar-start .count-big{font-family:var(--font-display);font-size:44px;font-weight:800;line-height:1}
+.joinbar-start .btn{width:100%;margin-top:12px}
+.participants-card{margin-top:16px;text-align:center}
+.room-status{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card2)}
+.room-status .dot{width:11px;height:11px;border-radius:50%;background:#22c55e;flex:none}
+.room-status.warn .dot{background:#f59e0b}
+@media(max-width:900px){.joinbar{grid-template-columns:220px minmax(0,1fr)}.joinbar-start{grid-column:1/-1}}
+@media(max-width:620px){.joinbar{grid-template-columns:1fr;text-align:center}.joinbar-main{text-align:center}.joinbar-qr .qrbox{max-width:248px;margin:0 auto}}
+.conn-attempts{height:12px;background:var(--card2);border:2px solid var(--line);border-radius:999px;overflow:hidden;max-width:360px;margin:14px auto 4px}
+.conn-attempts i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .4s}
+.pin-join-row{display:flex;gap:10px;max-width:460px;margin:12px auto 0}
+.pin-join-row input{flex:1;text-align:center;font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:.18em;text-transform:uppercase}
+.pin-join-row .btn{flex:none}
 .lobby-p{position:relative}
 .lobby-p.offline{opacity:.45}
 .lobby-p .status-dot{position:absolute;top:2px;right:8px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--card)}
@@ -470,20 +492,7 @@ var liveHost=null;
 var liveStudent=null;
 var roomCreating=false;
 var roomError="";
-var hostedBaseUrl=detectHostedBaseUrl(); /* auto-filled from the page address when hosted online */
-function detectHostedBaseUrl(){
-  try{
-    var u=new URL(window.location.href);
-    if(!/^https?:$/.test(u.protocol))return savedHostedBaseUrl();
-    var h=u.hostname.toLowerCase();
-    /* A local address or the Muse link cannot be scanned by student
-       phones into a plain browser, so never auto-fill those. */
-    if(h==="localhost"||h==="127.0.0.1"||h==="::1"||h==="muse.ai"||/\.muse\.ai$/.test(h))return savedHostedBaseUrl();
-    u.hash="";
-    ["play","quiz","code","join"].forEach(function(k){u.searchParams.delete(k)});
-    return u.toString().replace(/\?$/,"");
-  }catch(e){return savedHostedBaseUrl()}
-}
+var hostedBaseUrl=savedHostedBaseUrl(); /* host pastes their GitHub Pages address once; remembered */
 function savedHostedBaseUrl(){
   try{return normalizeBaseUrl(window.localStorage.getItem("ecamHostedBaseUrl")||"")}catch(e){return ""}
 }
@@ -847,13 +856,58 @@ function ensurePeerJs(){
 function makePin(){
   var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",pin="";
   for(var i=0;i<6;i++)pin+=chars[Math.floor(Math.random()*chars.length)];
-  return pin;
+  return pin; /* display PIN is uppercase; the peer/room ID is always lowercase */
+}
+/* Room IDs are ALWAYS lowercase internally ("ecamquiz-5bbpnm"); the PIN is
+   only ever displayed uppercase ("5BBPNM"). Every join path — QR link, pasted
+   link, typed PIN, any letter case — normalizes through here so the student
+   always dials exactly the ID the host registered. */
+function normalizePin(raw){
+  var t=String(raw==null?"":raw).trim();
+  var m=t.match(/#join=([A-Za-z0-9_-]+)/);if(m)t=m[1];
+  t=t.replace(/^ecamquiz[-_]?/i,"").replace(/[^A-Za-z0-9]/g,"");
+  return t.toUpperCase();
+}
+function roomPeerIdForPin(pin){return "ecamquiz-"+normalizePin(pin).toLowerCase()}
+function normalizeRoomId(raw){
+  var pin=normalizePin(raw);
+  return pin?roomPeerIdForPin(pin):"";
+}
+function displayPinFromRoomId(roomId){return normalizePin(roomId)}
+/* ICE servers: Google STUN for direct connections plus public TURN relays
+   (OpenRelay, then PeerJS's) so students on mobile data / strict NAT can
+   still reach the host through a relay when a direct path is impossible. */
+var ICE_SERVERS=[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"},
+  {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turn:0.peerjs.com:3478",username:"peerjs",credential:"peerjsp"}
+];
+function peerOptions(){
+  return {debug:0,config:{iceServers:ICE_SERVERS,iceCandidatePoolSize:10}};
 }
 function makePlayerId(){
   return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 }
+/* Send now if the data channel is open; otherwise queue on the connection
+   and flush in order the moment it opens, so early messages (room info,
+   join, state) are never silently dropped. */
 function sendConn(conn,msg){
-  try{if(conn&&conn.open)conn.send(msg)}catch(e){}
+  if(!conn||conn._ecamClosed)return;
+  if(conn.open){try{conn.send(msg);return}catch(e){}}
+  if(!conn._ecamQueue)conn._ecamQueue=[];
+  if(conn._ecamQueue.length<100)conn._ecamQueue.push(msg);
+  if(!conn._ecamQueueBound&&conn.on){
+    conn._ecamQueueBound=true;
+    conn.on("open",function(){
+      var q=conn._ecamQueue||[];conn._ecamQueue=[];
+      q.forEach(function(m){try{conn.send(m)}catch(e){}});
+    });
+    conn.on("close",function(){conn._ecamQueue=[]});
+  }
 }
 function makeQrSvg(text){
   if(typeof qrcode==="undefined"||!text)return "";
@@ -897,7 +951,10 @@ function stopLiveTimers(){
     if(liveHost.timer){clearInterval(liveHost.timer);liveHost.timer=null}
     if(liveHost.revealTimeout){clearTimeout(liveHost.revealTimeout);liveHost.revealTimeout=null}
   }
+  if(liveHost&&liveHost.heartbeat){clearInterval(liveHost.heartbeat);liveHost.heartbeat=null}
   if(liveStudent&&liveStudent.timer){clearInterval(liveStudent.timer);liveStudent.timer=null}
+  if(liveStudent&&liveStudent.pingTimer){clearInterval(liveStudent.pingTimer);liveStudent.pingTimer=null}
+  if(liveStudent&&liveStudent.dialTimer){clearTimeout(liveStudent.dialTimer);liveStudent.dialTimer=null}
   setMusic(null);
 }
 function settingsSummary(s){
@@ -931,10 +988,23 @@ function viewHome(){
       '<div class="step"><b class="n">3</b><br>'+P("Host starts the game and controls every question, reveal and leaderboard. Final scores, podium and a CSV download are on the host screen.","老師開始遊戲並控制每一題、公布答案與排行榜。最終成績、頒獎台和 CSV 下載都在老師畫面上。")+"</div>"+
      "</div>"+
      '<div class="notice warn">'+P("Keep this host tab open and online for the whole game — your browser is the room hub that students connect to. Closing it ends the room.","整個遊戲期間請保持這個主持分頁開啟並連網——你的瀏覽器就是學生連線的房間中心，關掉它房間就結束。")+"</div>"+
-    "</div></div>";
+    "</div></div>"+
+   '<div class="card" style="margin-top:16px;text-align:center"><h2>'+L("Student? Join with the Game PIN","學生嗎？用遊戲 PIN 加入")+"</h2>"+
+    '<p class="muted small">'+P("Scanned the QR code? You're already on your way. Otherwise type the PIN from the big screen — letter case doesn't matter.","掃了 QR code 就不用了。沒掃到的話，輸入大螢幕上的 PIN 即可，大小寫都可以。")+"</p>"+
+    '<div class="pin-join-row"><input type="text" id="homePinInput" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PIN" aria-label="Game PIN">'+
+    '<button class="btn accent" id="homePinJoin">'+L("Join","加入")+"</button></div></div>";
 }
 function bindHome(){
   $("#goHost").addEventListener("click",function(){ensureAudio();screen="editor";render()});
+  var pinInput=$("#homePinInput"),pinJoin=$("#homePinJoin");
+  function joinByPin(){
+    var roomId=normalizeRoomId(pinInput?pinInput.value:"");
+    if(!roomId){toast(L("Type the Game PIN first!","先輸入遊戲 PIN 喔！"));return}
+    ensureAudio();startStudentSession(roomId);
+  }
+  if(pinJoin)pinJoin.addEventListener("click",joinByPin);
+  if(pinInput)pinInput.addEventListener("keydown",function(e){
+    if(e.key==="Enter")joinByPin()});
 }
 /* ============ EDITOR ============ */
 function toggleRow(id,on,en,zh,descEn,descZh){
@@ -1006,7 +1076,7 @@ function viewEditor(){
     '<label class="f" for="hostedBaseUrl">'+L("Hosted page link — where students open this game (e.g. your GitHub Pages address)","已上傳的頁面連結 — 學生開啟遊戲的地方（例如你的 GitHub Pages 網址）")+'</label>'+
     '<input type="url" id="hostedBaseUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-name.github.io/ecam-quiz/" value="'+esc(hostedBaseUrl||"")+'">'+
     '<p class="small muted" style="margin-top:6px">'+
-      P("When you open this game from your GitHub Pages address, this fills in automatically — just create the room. Only paste an address if this box is blank or wrong.","從你的 GitHub Pages 網址開啟這個遊戲時，這裡會自動填好——直接建立房間即可。只有空白或錯誤時才需要貼上網址。")+"</p>"+
+      P("Paste the address where this file lives online (your GitHub Pages link) once — it is remembered on this device. The QR code and student link are built from it, so students land on this game in their browser.","貼上這個檔案在網路上的網址（你的 GitHub Pages 連結）一次即可，這台裝置會記住。QR code 和學生連結會用它產生，學生掃碼後直接在瀏覽器進入遊戲。")+"</p>"+
     (roomError?'<div class="notice err">'+esc(roomError)+"</div>":"")+
     '<div class="btnrow"><button class="btn pink big" id="createRoom"'+(roomCreating?" disabled":"")+">"+
       (roomCreating?L("Creating room…","正在建立房間…"):L("▶ Create room & QR code","▶ 建立房間與 QR code"))+"</button></div>"+
@@ -1113,19 +1183,47 @@ function createLiveRoom(base){
 }
 function openHostPeer(Peer,snapshot,base,attempt){
   return new Promise(function(resolve,reject){
-    var pin=makePin(),peerId="ecamquiz-"+pin.toLowerCase();
+    var pin=makePin();                 /* display only, uppercase */
+    var peerId=roomPeerIdForPin(pin);  /* registered ID, always lowercase */
     var peer;
-    try{peer=new Peer(peerId,{debug:0})}catch(e){reject(e);return}
+    try{peer=new Peer(peerId,peerOptions())}catch(e){reject(e);return}
     var settled=false;
+    /* The QR code / student link are only created after the signaling
+       server confirms this exact room ID is registered ("open"), so a
+       student can never scan a code for a room that does not exist yet. */
+    var openTimeout=setTimeout(function(){
+      if(settled)return;settled=true;
+      try{peer.destroy()}catch(e){}
+      reject(new Error("signaling timeout — the connection service did not answer"));
+    },25000);
     peer.on("open",function(id){
+      clearTimeout(openTimeout);
+      if(settled){
+        /* Signaling reconnected — same room, keep every player. */
+        if(liveHost&&liveHost.peer===peer){
+          liveHost.signaling="online";
+          if(screen==="hostLobby")render();
+          toast(L("Host connection is back — room is online again.","主持連線恢復，房間重新上線。"));
+        }
+        return;
+      }
       settled=true;
-      liveHost={peer:peer,pin:pin,peerId:id,baseUrl:base,
-        link:base+"#join="+id,qrSvg:makeQrSvg(base+"#join="+id),
+      var link=base+"#join="+peerId;
+      liveHost={peer:peer,pin:pin,peerId:peerId,registeredId:id,baseUrl:base,
+        link:link,qrSvg:makeQrSvg(link),signaling:"online",
         quiz:snapshot,settings:snapshot.settings,
         questions:prepareSessionQuestions(snapshot),
         phase:"lobby",idx:0,startedAt:0,deadline:0,players:[],
         conns:{},connPlayer:{},kickedIds:{},timer:null,revealTimeout:null,
-        celebrated:false,ended:false};
+        heartbeat:null,celebrated:false,ended:false};
+      /* Keepalive: a tiny ping every 20s holds NAT/TURN mappings open. */
+      liveHost.heartbeat=setInterval(function(){
+        if(!liveHost||liveHost.ended)return;
+        Object.keys(liveHost.conns).forEach(function(k){
+          var c=liveHost.conns[k];
+          if(c&&c.open)sendConn(c,{type:"ping",serverNow:Date.now()});
+        });
+      },20000);
       roomCreating=false;roomError="";
       screen="hostLobby";render();
       toast(L("Room created — show the QR code!","房間建立好了，秀出 QR code 吧！"));
@@ -1135,33 +1233,47 @@ function openHostPeer(Peer,snapshot,base,attempt){
     peer.on("disconnected",function(){
       /* Signaling dropped; existing student connections keep working.
          Reconnect so new students can still join. */
+      if(liveHost&&liveHost.peer===peer){
+        liveHost.signaling="reconnecting";
+        if(screen==="hostLobby")render();
+      }
       try{peer.reconnect()}catch(e){}
       if(liveHost&&liveHost.peer===peer)toast(L("Host connection hiccup — reconnecting…","主持連線中斷，正在重新連線…"));
     });
     peer.on("error",function(err){
       if(!settled&&err&&err.type==="unavailable-id"&&attempt<6){
+        clearTimeout(openTimeout);
         try{peer.destroy()}catch(e){}
         openHostPeer(Peer,snapshot,base,attempt+1).then(resolve,reject);
         return;
       }
-      if(!settled){settled=true;reject(err||new Error("Peer error"));return}
+      if(!settled){settled=true;clearTimeout(openTimeout);reject(err||new Error("Peer error"));return}
       if(err&&err.type!=="peer-unavailable")
         toast(L("Connection warning: ","連線提醒：")+((err&&err.type)||""));
     });
   });
 }
 function setupHostConn(conn){
+  if(liveHost)liveHost.conns[conn.peer]=conn;
   conn.on("open",function(){
-    if(liveHost)liveHost.conns[conn.peer]=conn;
+    if(!liveHost||liveHost.ended)return;
+    liveHost.conns[conn.peer]=conn;
+    /* Greet immediately (queued/flushed by sendConn if needed) so the
+       student sees the room even if their "hello" races this. */
+    sendConn(conn,hostRoomInfo());
   });
   conn.on("data",function(msg){handleHostData(conn,msg)});
   function gone(){
+    conn._ecamClosed=true;conn._ecamQueue=[];
     if(!liveHost)return;
     var pid=liveHost.connPlayer[conn.peer];
-    delete liveHost.conns[conn.peer];delete liveHost.connPlayer[conn.peer];
+    /* Only clear the mapping if it still points at THIS connection —
+       a reconnected student reuses the same peer ID. */
+    if(liveHost.conns[conn.peer]===conn){
+      delete liveHost.conns[conn.peer];delete liveHost.connPlayer[conn.peer];
+    }
     if(pid){
       var p=findPlayer(liveHost,pid);
-      /* Only mark offline if this was their current connection. */
       var stillConnected=Object.keys(liveHost.connPlayer).some(function(k){
         return liveHost.connPlayer[k]===pid});
       if(p&&!stillConnected&&p.connected){
@@ -1385,41 +1497,56 @@ function updateHostAnswerUI(){
 function viewHostLobby(){
   var players=liveHost.players;
   var joined=players.length,online=connectedCount(liveHost);
+  var joinAt=String(liveHost.baseUrl||"").replace(/^https?:\/\//i,"");
+  var roomOnline=liveHost.signaling!=="reconnecting";
   return '<div class="section-head"><h2>'+L("Live room lobby","即時房間大廳")+'</h2><p class="muted"><b>'+esc(liveHost.quiz.title)+"</b> · "+
     liveHost.questions.length+" "+L("questions","題")+" · "+esc(settingsSummary(liveHost.settings))+"</p></div>"+
-  '<div class="room-grid">'+
-   '<div class="card" style="text-align:center">'+
-     '<p class="pill">'+L("Students scan to join","學生掃碼加入")+'</p>'+
-     '<div class="qrbox" style="margin-top:12px">'+liveHost.qrSvg+
-       '<p class="small muted" style="margin-top:8px">'+L("No app, no login — just the phone browser.","不用 App、不用登入，用手機瀏覽器就好。")+"</p></div>"+
-     '<p class="pin-big">PIN '+esc(liveHost.pin)+"</p>"+
-     '<label class="f" style="text-align:left">'+L("Student link","學生連結")+'</label>'+
+  /* Kahoot-style join bar: small QR + join address + big PIN on top */
+  '<div class="card joinbar">'+
+   '<div class="joinbar-qr">'+
+     '<p class="join-label">'+L("Scan to join","掃碼加入")+"</p>"+
+     '<div class="qrbox" style="margin-top:8px">'+liveHost.qrSvg+"</div>"+
+     '<p class="small muted" style="margin-top:8px">'+L("No app, no login — just the phone browser.","不用 App、不用登入，用手機瀏覽器就好。")+"</p>"+
+   "</div>"+
+   '<div class="joinbar-main">'+
+     '<p class="join-label">'+L("Join at","加入網址")+"</p>"+
+     '<p class="join-url">'+esc(joinAt)+"</p>"+
+     '<p class="join-label">'+L("Game PIN","遊戲 PIN")+"</p>"+
+     '<p class="pin-huge">'+esc(liveHost.pin)+"</p>"+
+     '<p style="margin-top:10px"><span class="room-status'+(roomOnline?"":" warn")+'"><span class="dot"></span>'+
+       (roomOnline?L("Room online — students can join now","房間已上線，學生可以加入了")
+                  :L("Reconnecting… keep this tab open","重新連線中，請保持分頁開啟"))+"</span></p>"+
+     '<label class="f" style="text-align:left;margin-top:14px">'+L("Student link","學生連結")+"</label>"+
      '<code class="payload">'+esc(liveHost.link)+"</code>"+
      '<div class="btnrow"><button class="btn" id="copyStudentLink">'+L("Copy student link","複製學生連結")+"</button>"+
      '<button class="btn ghost" id="dlQR">⬇ '+L("Download QR","下載 QR")+"</button></div>"+
-     '<div class="notice warn" style="text-align:left">'+P("Keep this host tab open and online — your browser is the room hub. If a student can't connect, check they're online; some school networks block direct connections, so a phone hotspot for the host usually fixes it.","請保持這個主持分頁開啟並連網——你的瀏覽器是房間中心。若學生連不上，先確認他們有網路；有些學校網路會擋直接連線，主持人改用手機熱點通常就能解決。")+"</div>"+
    "</div>"+
-   '<div class="card" style="text-align:center">'+
-     '<h2>'+L("Participants","參加者")+' <span class="pill" id="joinCount">'+joined+"</span></h2>"+
-     '<p class="muted small">'+L("Online now: ","目前在線：")+online+" · "+
-       P("Students appear here live as they scan and join.","學生掃碼加入後會即時出現在這裡。")+"</p>"+
-     (joined?'<div class="lobby-grid">'+players.map(function(p){
-        return '<div class="lobby-p'+(p.connected?"":" offline")+'">'+charSVG(p.char,"",p.outfit)+
-          "<span>"+esc(p.name)+"</span>"+
-          (p.connected?'<span class="status-dot on" title="online"></span>'
-                      :'<span class="offline-tag">'+L("offline","離線")+"</span>")+
-          '<button class="kick-btn" data-kick="'+esc(p.id)+'" aria-label="'+L("Remove ","移除 ")+esc(p.name)+'">✕</button></div>';
-      }).join("")+"</div>"
-      :'<div class="waiting-box"><div style="width:84px;height:84px;margin:0 auto">'+charSVG("panda")+"</div>"+
-        "<p><b>"+L("Waiting for students to scan…","等待學生掃碼加入…")+"</b></p>"+
-        '<p class="muted small">'+P("Show the QR code on the big screen. Names and characters will pop in here one by one.","把 QR code 投到大螢幕，名字和角色會一個個出現在這裡。")+"</p></div>")+
-     '<div class="btnrow" style="max-width:480px;margin:22px auto 0">'+
-       '<button class="btn accent big" id="hostStart"'+(online?"":" disabled")+">▶ "+L("Start game","開始遊戲")+
-         (joined?" ("+joined+")":"")+"</button></div>"+
+   '<div class="joinbar-start">'+
+     '<p class="count-big" id="joinCount">'+joined+"</p>"+
+     '<p class="join-label">'+L("Participants","參加者")+" · "+L("Online now: ","目前在線：")+online+"</p>"+
+     '<button class="btn accent big" id="hostStart"'+(online?"":" disabled")+">▶ "+L("Start game","開始遊戲")+
+       (joined?" ("+joined+")":"")+"</button>"+
      (online?"":'<p class="small muted" style="margin-top:8px">'+P("Start unlocks when at least one student has joined.","至少一位學生加入後就能開始。")+"</p>")+
-     '<div class="btnrow" style="max-width:480px;margin:10px auto 0">'+
-       '<button class="btn ghost" id="hostCloseRoom">'+L("Close room & back to editor","關閉房間，回出題區")+"</button></div>"+
-   "</div></div>";
+   "</div>"+
+  "</div>"+
+  /* participants below, full width */
+  '<div class="card participants-card">'+
+    "<h2>"+L("Participants","參加者")+' <span class="pill">'+joined+"</span></h2>"+
+    '<p class="muted small">'+P("Students appear here live as they scan and join.","學生掃碼加入後會即時出現在這裡。")+"</p>"+
+    (joined?'<div class="lobby-grid">'+players.map(function(p){
+       return '<div class="lobby-p'+(p.connected?"":" offline")+'">'+charSVG(p.char,"",p.outfit)+
+         "<span>"+esc(p.name)+"</span>"+
+         (p.connected?'<span class="status-dot on" title="online"></span>'
+                     :'<span class="offline-tag">'+L("offline","離線")+"</span>")+
+         '<button class="kick-btn" data-kick="'+esc(p.id)+'" aria-label="'+L("Remove ","移除 ")+esc(p.name)+'">✕</button></div>';
+     }).join("")+"</div>"
+     :'<div class="waiting-box"><div style="width:84px;height:84px;margin:0 auto">'+charSVG("panda")+"</div>"+
+       "<p><b>"+L("Waiting for students to scan…","等待學生掃碼加入…")+"</b></p>"+
+       '<p class="muted small">'+P("Show the QR code and PIN on the big screen. Names and characters will pop in here one by one.","把 QR code 和 PIN 投到大螢幕，名字和角色會一個個出現在這裡。")+"</p></div>")+
+    '<div class="notice warn" style="text-align:left">'+P("Keep this host tab open and online — your browser is the room hub. If a student can't connect, ask them to keep the connecting page open (it retries by itself) and check the PIN matches this screen.","請保持這個主持分頁開啟並連網——你的瀏覽器是房間中心。若學生連不上，請他們保持連線頁面開啟（會自動重試），並確認 PIN 與這個畫面相同。")+"</div>"+
+    '<div class="btnrow" style="max-width:480px;margin:14px auto 0">'+
+      '<button class="btn ghost" id="hostCloseRoom">'+L("Close room & back to editor","關閉房間，回出題區")+"</button></div>"+
+  "</div>";
 }
 function bindHostLobby(){
   if(liveHost.settings.music)setMusic("lobby");else setMusic(null);
@@ -1551,100 +1678,211 @@ function bindHostPodium(){
 }
 /* ============ STUDENT: connect / join / play ============ */
 function startStudentSession(roomPeerId){
-  liveStudent={roomPeerId:roomPeerId,playerId:makePlayerId(),peer:null,conn:null,
+  var roomId=normalizeRoomId(roomPeerId);
+  if(!roomId)return;
+  if(liveStudent){
+    if(liveStudent.reconnectTimer)clearTimeout(liveStudent.reconnectTimer);
+    if(liveStudent.dialTimer)clearTimeout(liveStudent.dialTimer);
+    if(liveStudent.pingTimer)clearInterval(liveStudent.pingTimer);
+    try{if(liveStudent.conn)liveStudent.conn.close()}catch(e){}
+    try{if(liveStudent.peer)liveStudent.peer.destroy()}catch(e){}
+  }
+  liveStudent={roomPeerId:roomId,playerId:makePlayerId(),peer:null,conn:null,
     info:null,state:null,joined:false,assignedName:"",connecting:true,
-    connected:false,ended:"",attempts:0,reconnectTimer:null,timer:null,
-    pendingPick:-1,lastPhase:"",lastIdx:-1,celebratedKey:""};
+    connected:false,ended:"",attempt:0,maxAttempts:6,dialing:false,
+    statusKey:"loading",detail:"",reconnectTimer:null,dialTimer:null,
+    pingTimer:null,timer:null,pendingPick:-1,lastPhase:"",lastIdx:-1,
+    celebratedKey:""};
   screen="studentJoin";render();
   connectStudent();
 }
-function connectStudent(){
-  var st=liveStudent;if(!st||st.ended)return;
-  st.connecting=true;
-  ensurePeerJs().then(function(Peer){
-    if(liveStudent!==st||st.ended)return;
-    if(!st.peer||st.peer.destroyed){
-      st.peer=new Peer({debug:0});
-      st.peer.on("error",function(err){
-        if(liveStudent!==st||st.ended)return;
-        if(err&&err.type==="peer-unavailable"){
-          st.connected=false;
-          if(st.joined)scheduleStudentReconnect();
-          else{st.connecting=false;st.ended="notfound";if(screen==="studentJoin")render()}
-        }else if(err&&(err.type==="network"||err.type==="server-error"||err.type==="socket-error"||err.type==="socket-closed")){
-          st.connected=false;scheduleStudentReconnect();
-        }
-      });
-      st.peer.on("disconnected",function(){
-        try{st.peer.reconnect()}catch(e){}
-      });
-    }
-    function dial(){
-      if(liveStudent!==st||st.ended)return;
-      var conn;
-      try{conn=st.peer.connect(st.roomPeerId,{reliable:true})}catch(e){
-        scheduleStudentReconnect();return;
-      }
-      st.conn=conn;
-      var opened=false;
-      conn.on("open",function(){
-        opened=true;st.connected=true;st.connecting=false;st.attempts=0;
-        if(st.joined){
-          sendConn(conn,{type:"join",playerId:st.playerId,name:player.name,
-            char:player.char,outfit:player.outfit});
-        }else{
-          sendConn(conn,{type:"hello",playerId:st.playerId});
-        }
-        if(screen==="studentJoin"||screen==="studentLive")render();
-      });
-      conn.on("data",function(msg){handleStudentData(msg)});
-      function gone(){
-        if(liveStudent!==st||st.ended)return;
-        if(st.conn!==conn)return;
-        st.connected=false;
-        if(opened||st.joined){
-          if(screen==="studentLive"||screen==="studentJoin")render();
-          scheduleStudentReconnect();
-        }
-      }
-      conn.on("close",gone);
-      conn.on("error",gone);
-      /* If the host never answers, treat it as not found / retry. */
-      setTimeout(function(){
-        if(liveStudent===st&&!opened&&st.conn===conn&&!st.ended){
-          try{conn.close()}catch(e){}
-          if(st.joined)scheduleStudentReconnect();
-          else{st.connecting=false;st.ended="notfound";if(screen==="studentJoin")render()}
-        }
-      },12000);
-    }
-    if(st.peer.open)dial();
-    else st.peer.once("open",dial);
-  }).catch(function(){
-    if(liveStudent!==st)return;
-    st.connecting=false;st.ended="loadfail";
-    if(screen==="studentJoin")render();
-  });
+function studentStatusText(st){
+  switch(st.statusKey){
+    case "loading":return L("Loading the connection…","正在載入連線…");
+    case "signaling":return L("Getting your connection ready…","正在準備你的連線…");
+    case "dialing":return L("Connecting to your teacher's room…","正在連到老師的房間…");
+    case "retrying":return L("Still trying — the room may be busy or the network slow…","還在努力連線，房間可能忙碌或網路較慢…");
+    case "connected":return L("Connected!","連上了！");
+    default:return L("Connecting…","連線中…");
+  }
 }
-function scheduleStudentReconnect(){
+function setStudentStatus(key,detail){
+  var st=liveStudent;if(!st)return;
+  st.statusKey=key;if(detail!=null)st.detail=detail;
+  /* Only re-render the plain connecting screen — never wipe the
+     name/character form once the room info has arrived. */
+  if(screen==="studentJoin"&&!st.info&&!st.ended)render();
+}
+function failStudent(detail){
+  var st=liveStudent;if(!st||st.ended)return;
+  st.connecting=false;st.dialing=false;st.connected=false;
+  st.detail=detail||st.detail||"";
+  st.ended="notfound";
+  if(screen==="studentJoin")render();
+}
+function scheduleStudentReconnect(reason){
   var st=liveStudent;if(!st||st.ended||st.reconnectTimer)return;
-  st.attempts++;
-  var delay=Math.min(12000,1500*Math.pow(1.7,st.attempts-1));
+  if(!st.joined&&st.attempt>=st.maxAttempts){failStudent(reason);return}
+  var delay=st.joined
+    ?Math.min(10000,1500*Math.pow(1.6,Math.min(st.attempt,6)))
+    :Math.min(8000,900*Math.pow(2,Math.max(0,st.attempt-1)));
+  setStudentStatus("retrying",reason||st.detail);
   st.reconnectTimer=setTimeout(function(){
     st.reconnectTimer=null;
     if(liveStudent===st&&!st.ended&&!st.connected)connectStudent();
   },delay);
 }
+/* One dial attempt failed (timeout / peer-unavailable / channel closed
+   before opening). Close it cleanly and retry with backoff instead of
+   giving up after a single try. */
+function failStudentDial(conn,reason){
+  var st=liveStudent;if(!st||st.ended)return;
+  if(conn&&conn._ecamFailed)return;
+  if(conn)conn._ecamFailed=true;
+  if(st.dialTimer){clearTimeout(st.dialTimer);st.dialTimer=null}
+  if(st.pingTimer){clearInterval(st.pingTimer);st.pingTimer=null}
+  st.dialing=false;st.connected=false;
+  if(conn){conn._ecamClosed=true;conn._ecamQueue=[];
+    try{conn.close()}catch(e){}}
+  if(st.conn===conn)st.conn=null;
+  st.detail=reason||"";
+  if(screen==="studentLive"||(screen==="studentJoin"&&st.info))render();
+  scheduleStudentReconnect(reason);
+}
+function dialStudent(){
+  var st=liveStudent;
+  if(!st||st.ended||st.connected||st.dialing)return;
+  if(!st.peer||st.peer.destroyed||!st.peer.open)return;
+  st.dialing=true;st.connecting=true;
+  if(!st.joined)st.attempt++;
+  setStudentStatus("dialing","");
+  var conn;
+  try{
+    conn=st.peer.connect(st.roomPeerId,
+      {reliable:true,serialization:"json",metadata:{playerId:st.playerId}});
+  }catch(e){st.dialing=false;scheduleStudentReconnect("dial-error");return}
+  st.conn=conn;
+  var opened=false;
+  /* Generous per-attempt timeout: ICE + TURN relay setup on mobile
+     data can take a while; retries below cover the rest. */
+  st.dialTimer=setTimeout(function(){
+    if(liveStudent===st&&!opened&&st.conn===conn&&!st.ended)
+      failStudentDial(conn,"timeout");
+  },18000);
+  conn.on("open",function(){
+    if(liveStudent!==st||st.ended)return;
+    opened=true;st.connected=true;st.connecting=false;st.dialing=false;
+    st.attempt=0;st.detail="";st.statusKey="connected";
+    if(st.dialTimer){clearTimeout(st.dialTimer);st.dialTimer=null}
+    if(st.pingTimer)clearInterval(st.pingTimer);
+    st.pingTimer=setInterval(function(){
+      if(liveStudent===st&&st.conn===conn&&conn.open)
+        sendConn(conn,{type:"ping",playerId:st.playerId});
+    },15000);
+    if(st.joined){
+      sendConn(conn,{type:"join",playerId:st.playerId,name:player.name,
+        char:player.char,outfit:player.outfit});
+    }else{
+      sendConn(conn,{type:"hello",playerId:st.playerId});
+    }
+    if(screen==="studentJoin"||screen==="studentLive")render();
+  });
+  conn.on("data",function(msg){handleStudentData(msg)});
+  function gone(){
+    if(liveStudent!==st||st.ended)return;
+    if(st.conn!==conn)return;
+    if(opened||st.joined){
+      st.connected=false;st.dialing=false;
+      if(st.pingTimer){clearInterval(st.pingTimer);st.pingTimer=null}
+      conn._ecamClosed=true;
+      if(screen==="studentLive"||screen==="studentJoin")render();
+      scheduleStudentReconnect("closed");
+    }else{
+      failStudentDial(conn,"closed");
+    }
+  }
+  conn.on("close",gone);
+  conn.on("error",gone);
+}
+function connectStudent(){
+  var st=liveStudent;if(!st||st.ended||st.connected||st.dialing)return;
+  st.connecting=true;
+  setStudentStatus(st.peer?"signaling":"loading");
+  ensurePeerJs().then(function(Peer){
+    if(liveStudent!==st||st.ended)return;
+    if(!st.peer||st.peer.destroyed){
+      var peer;
+      try{peer=new Peer(peerOptions())}catch(e){
+        scheduleStudentReconnect("peer-error");return}
+      st.peer=peer;
+      peer.on("open",function(){
+        if(liveStudent!==st||st.peer!==peer||st.ended)return;
+        dialStudent();
+      });
+      peer.on("disconnected",function(){
+        if(liveStudent!==st||st.peer!==peer||st.ended)return;
+        setStudentStatus("signaling","signaling");
+        try{peer.reconnect()}catch(e){}
+        /* If signaling does not come back, rebuild the peer from scratch. */
+        setTimeout(function(){
+          if(liveStudent===st&&st.peer===peer&&!st.ended&&!st.connected&&
+             (peer.destroyed||peer.disconnected)){
+            try{peer.destroy()}catch(e){}
+            if(st.peer===peer)st.peer=null;
+            scheduleStudentReconnect("signaling");
+          }
+        },9000);
+      });
+      peer.on("error",function(err){
+        if(liveStudent!==st||st.peer!==peer||st.ended)return;
+        var type=(err&&err.type)||"error";
+        if(type==="peer-unavailable"){
+          /* Host not registered (yet) or signaling hiccup — retry,
+             do not fail the student on the first miss. */
+          if(st.conn&&!st.connected)failStudentDial(st.conn,type);
+          else scheduleStudentReconnect(type);
+        }else if(type==="network"||type==="server-error"||
+                 type==="socket-error"||type==="socket-closed"){
+          if(st.conn&&!st.connected)failStudentDial(st.conn,type);
+          else scheduleStudentReconnect(type);
+        }else if(!st.connected){
+          st.detail=type;
+          if(screen==="studentJoin"&&!st.info)render();
+        }
+      });
+    }
+    if(st.peer.open){dialStudent();return}
+    setStudentStatus("signaling");
+    /* Wait for our own Peer "open" before dialing; if signaling never
+       answers, rebuild and retry rather than hanging forever. */
+    var peerRef=st.peer;
+    setTimeout(function(){
+      if(liveStudent===st&&st.peer===peerRef&&!st.ended&&!st.connected&&
+         !peerRef.open&&!st.dialing){
+        try{peerRef.destroy()}catch(e){}
+        if(st.peer===peerRef)st.peer=null;
+        scheduleStudentReconnect("signaling-timeout");
+      }
+    },15000);
+  }).catch(function(){
+    if(liveStudent!==st)return;
+    st.connecting=false;st.ended="loadfail";st.detail="library";
+    if(screen==="studentJoin")render();
+  });
+}
 function handleStudentData(msg){
   var st=liveStudent;if(!st||!msg||typeof msg!=="object")return;
+  if(msg.type==="ping"){sendConn(st.conn,{type:"pong",playerId:st.playerId});return}
+  if(msg.type==="pong")return;
   if(msg.type==="roomInfo"){
-    st.info=msg;st.connecting=false;
+    if(st.joined)return; /* reconnect greeting; state follows */
+    st.info=msg;st.connecting=false;st.connected=true;
     if(msg.settings&&msg.settings.music)setMusic("lobby");
     if(screen==="studentJoin")render();
     return;
   }
   if(msg.type==="joined"){
-    st.joined=true;st.playerId=msg.playerId;st.assignedName=msg.name;
+    st.joined=true;st.connected=true;st.connecting=false;st.playerId=msg.playerId;st.assignedName=msg.name;
     player.name=msg.name;
     if(msg.renamed)toast(L("That name was taken — you are “"+msg.name+"”.","名字有人用了，你是「"+msg.name+"」。"));
     if(msg.reclaimed)toast(L("Welcome back, "+msg.name+"! Your score is restored.","歡迎回來，"+msg.name+"！分數已恢復。"));
@@ -1653,7 +1891,8 @@ function handleStudentData(msg){
   }
   if(msg.type==="state"){
     var prevPhase=st.state?st.state.phase:"",prevIdx=st.state?st.state.idx:-1;
-    st.state=msg;st.offset=(msg.serverNow||Date.now())-Date.now();
+    st.state=msg;st.connected=true;st.connecting=false;
+    st.offset=(msg.serverNow||Date.now())-Date.now();
     if(msg.you){st.assignedName=msg.you.name;player.name=msg.you.name;
       player.char=msg.you.char;player.outfit=msg.you.outfit}
     if(msg.phase!==prevPhase||msg.idx!==prevIdx)st.pendingPick=-1;
@@ -1695,6 +1934,8 @@ function studentLeave(){
     sendConn(st.conn,{type:"leave"});
     st.ended="left";
     if(st.reconnectTimer)clearTimeout(st.reconnectTimer);
+    if(st.dialTimer)clearTimeout(st.dialTimer);
+    if(st.pingTimer)clearInterval(st.pingTimer);
     try{if(st.conn)st.conn.close()}catch(e){}
     try{if(st.peer)st.peer.destroy()}catch(e){}
   }
@@ -1738,21 +1979,33 @@ function dressUpHTML(){
 var NICKNAMES=["Sunny","小太陽","Bubble","阿包","Rocket","星星","Mango","芒果","Tiger","小虎","Cloud","雲朵","Pepper","辣椒","Lucky","幸運星"];
 function viewStudentJoin(){
   var st=liveStudent;
+  var pin=displayPinFromRoomId(st.roomPeerId);
   if(st.ended==="notfound"||st.ended==="loadfail"){
     return '<div class="join-wrap"><div class="card" style="text-align:center">'+
       '<div style="width:92px;height:92px;margin:0 auto">'+charSVG("owl")+"</div>"+
       "<h2>"+L("Can't reach the host room","連不到主持人的房間")+"</h2>"+
       '<p class="muted">'+(st.ended==="loadfail"
         ?P("The connection library couldn't load. Check your internet and try again.","連線程式載入失敗，請檢查網路後再試一次。")
-        :P("The room may have closed, or the host tab is no longer open. Ask your teacher to check the room is open, then scan the QR code again.","房間可能已關閉，或主持分頁已關閉。請老師確認房間還開著，再重新掃一次 QR code。"))+"</p>"+
+        :P("We tried several times. The room may have closed, or the host tab is no longer open. Ask your teacher to check the room is open and the PIN below matches, then try again — switching between Wi-Fi and mobile data can also help.","我們已經重試了好幾次。房間可能已關閉，或主持分頁已關閉。請老師確認房間還開著、下面的 PIN 相符，再試一次；切換 Wi-Fi／行動網路也可能有幫助。"))+"</p>"+
+      '<p class="pin-big">PIN '+esc(pin)+"</p>"+
+      (st.detail?'<p class="small muted">'+L("Connection detail: ","連線細節：")+esc(st.detail)+"</p>":"")+
       '<div class="btnrow" style="max-width:420px;margin:18px auto 0"><button class="btn accent big" id="studentRetry">'+L("Try again","再試一次")+"</button></div>"+
+      '<label class="f" for="pinInput" style="text-align:center;margin-top:22px">'+L("…or type the Game PIN from the big screen","…或輸入大螢幕上的遊戲 PIN")+"</label>"+
+      '<div class="pin-join-row"><input type="text" id="pinInput" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PIN" value="'+esc(pin)+'">'+
+      '<button class="btn" id="pinJoin">'+L("Join","加入")+"</button></div>"+
       "</div></div>";
   }
   if(!st.info){
+    var attempt=Math.max(1,st.attempt||1);
     return '<div class="join-wrap"><div class="card" style="text-align:center">'+
       '<div style="width:92px;height:92px;margin:0 auto" class="pulse-char">'+charSVG("penguin")+"</div>"+
-      "<h2>"+L("Connecting to your teacher's room…","正在連到老師的房間…")+"</h2>"+
-      '<p class="muted">'+P("Hang tight — this takes a few seconds.","稍等一下，需要幾秒鐘。")+"</p></div></div>";
+      "<h2>"+esc(studentStatusText(st))+"</h2>"+
+      '<p class="muted">'+P("Hang tight and keep this page open — it retries by itself if the network is slow.","稍等一下並保持這個頁面開啟——網路慢時它會自動重試。")+"</p>"+
+      '<div class="conn-attempts" aria-hidden="true"><i style="width:'+Math.round(attempt/st.maxAttempts*100)+'%"></i></div>'+
+      '<p class="small muted">'+L("Attempt ","第 ")+attempt+" / "+st.maxAttempts+L(""," 次")+
+        " · PIN "+esc(pin)+
+        (st.detail?" · "+esc(st.detail):"")+"</p>"+
+      "</div></div>";
   }
   var info=st.info;
   return '<div class="join-wrap"><div class="card" style="text-align:center">'+
@@ -1775,8 +2028,20 @@ function viewStudentJoin(){
 }
 function bindStudentJoin(){
   var retry=$("#studentRetry");
-  if(retry){retry.addEventListener("click",function(){
-    var roomId=liveStudent.roomPeerId;startStudentSession(roomId)});return}
+  if(retry){
+    retry.addEventListener("click",function(){
+      var roomId=liveStudent.roomPeerId;startStudentSession(roomId)});
+    var pinJoin=$("#pinJoin"),pinInput=$("#pinInput");
+    function joinByPin(){
+      var roomId=normalizeRoomId(pinInput?pinInput.value:"");
+      if(!roomId){toast(L("Type the Game PIN first!","先輸入遊戲 PIN 喔！"));return}
+      startStudentSession(roomId);
+    }
+    if(pinJoin)pinJoin.addEventListener("click",joinByPin);
+    if(pinInput)pinInput.addEventListener("keydown",function(e){
+      if(e.key==="Enter")joinByPin()});
+    return;
+  }
   if(!liveStudent.info)return;
   var nameInput=$("#playerName");
   if(nameInput)nameInput.addEventListener("input",function(e){player.name=e.target.value});
@@ -1963,11 +2228,44 @@ function render(){
   pair[1]();
   if(screen!==lastScreen){window.scrollTo(0,0);lastScreen=screen}
 }
+function hostScreenForPhase(){
+  if(!liveHost)return "home";
+  return {lobby:"hostLobby",question:"hostQ",reveal:"hostReveal",
+    board:"hostBoard",podium:"hostPodium"}[liveHost.phase]||"hostLobby";
+}
 function loadFromHash(){
   var m=window.location.hash.match(/#join=([A-Za-z0-9_-]+)/);
-  if(!m)return false;
-  if(liveStudent&&liveStudent.roomPeerId===m[1])return true;
-  startStudentSession(m[1]);
+  if(!m){
+    /* Hash cleared (e.g. Back): if this tab is hosting, restore the host
+       screen — the room peer stays alive the whole time. */
+    if(liveHost&&!liveHost.ended&&screen.indexOf("student")===0){
+      screen=hostScreenForPhase();render();return true;
+    }
+    if(liveStudent&&!liveStudent.joined&&screen==="studentJoin"){
+      var st=liveStudent;st.ended="left";
+      if(st.reconnectTimer)clearTimeout(st.reconnectTimer);
+      if(st.dialTimer)clearTimeout(st.dialTimer);
+      if(st.pingTimer)clearInterval(st.pingTimer);
+      try{if(st.conn)st.conn.close()}catch(e){}
+      try{if(st.peer)st.peer.destroy()}catch(e){}
+      liveStudent=null;stopLiveTimers();
+      screen="home";render();return true;
+    }
+    return false;
+  }
+  var roomId=normalizeRoomId(m[1]); /* any case, with or without prefix */
+  if(!roomId)return false;
+  if(liveHost&&!liveHost.ended){
+    /* Same-tab student link would hijack the host UI while the room peer
+       runs hidden. Block it and keep the host screen in front. */
+    toast(L("This tab is hosting the room — open the student link on a phone or in a different tab, and keep this host tab open.",
+            "這個分頁正在主持房間——請在手機或另一個分頁開啟學生連結，並保持這個主持分頁開啟。"));
+    try{history.replaceState(null,"","#")}catch(e){}
+    if(screen.indexOf("student")===0){screen=hostScreenForPhase();render()}
+    return true;
+  }
+  if(liveStudent&&liveStudent.roomPeerId===roomId&&!liveStudent.ended)return true;
+  startStudentSession(roomId);
   return true;
 }
 window.addEventListener("hashchange",loadFromHash);
