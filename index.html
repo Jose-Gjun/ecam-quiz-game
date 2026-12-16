@@ -1,19 +1,23 @@
 <!doctype html>
 <!-- ECAM Quiz Game — one self-contained HTML file (HTML + CSS + JavaScript).
-     Live host-controlled multiplayer with NO server of your own and NO account
-     setup: host this file anywhere students can open in a browser (GitHub
-     Pages, Netlify, a school server, ...), open it there as host, create a
-     room and show the QR code. Students scan it and connect directly to the
-     host browser over WebRTC (PeerJS CDN + its public signaling); the host
-     tab is the room hub, so keep it open and online for the whole game.
-     Students play in their browser — no app and no login. -->
-<html lang="zh-Hant">
+     Live host-controlled multiplayer, no server of your own and no account
+     setup for students: host this file anywhere students can open in a
+     browser (GitHub Pages, Netlify, a school server, ...), log in as host,
+     create a room and show the QR code. Students scan it and play in their
+     phone browser — no app, no login.
+     Live sync uses MQTT over secure WebSocket through three public,
+     no-account brokers at once (HiveMQ, EMQX, Eclipse) with message
+     de-duplication, so phones on mobile data or school Wi-Fi can join
+     without a direct phone-to-host connection. Only nicknames, characters,
+     answers and scores travel through the brokers; the long random room
+     code is the key, so do not share it publicly. Keep the host tab open
+     and online for the whole game — it is the source of the room state. -->
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <title>ECAM Quiz Game</title>
 <script>/* QR encoder embedded in-page (qrcode-generator by Kazuhiko Arase, MIT) so QR codes work even if a CDN is blocked. */
 var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(l=4*u+17),e(0,0),e(l-7,0),e(0,l-7),i(),o(),v(t,r),7<=u&&h(t),null==n&&(n=w(u,f,c)),d(n,r)}var u=t,f=y[r],g=null,l=0,n=null,c=[],s={},e=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||l<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||l<=r+n||(g[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var t=8;t<l-8;t+=1)null==g[t][6]&&(g[t][6]=t%2==0);for(var r=8;r<l-8;r+=1)null==g[6][r]&&(g[6][r]=r%2==0)},i=function(){for(var t=B.getPatternPosition(u),r=0;r<t.length;r+=1)for(var e=0;e<t.length;e+=1){var n=t[r],o=t[e];if(null==g[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)g[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},h=function(t){for(var r=B.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!t&&1==(r>>e&1);g[Math.floor(e/3)][e%3+l-8-3]=n}for(e=0;e<18;e+=1){n=!t&&1==(r>>e&1);g[e%3+l-8-3][Math.floor(e/3)]=n}},v=function(t,r){for(var e=f<<3|r,n=B.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!t&&1==(n>>o&1);o<6?g[o][8]=i:o<8?g[o+1][8]=i:g[l-15+o][8]=i}for(o=0;o<15;o+=1){i=!t&&1==(n>>o&1);o<8?g[8][l-o-1]=i:o<9?g[8][15-o-1+1]=i:g[8][15-o-1]=i}g[l-8][8]=!t},d=function(t,r){for(var e=-1,n=l-1,o=7,i=0,a=B.getMaskFunction(r),u=l-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==g[n][u-f]){var c=!1;i<t.length&&(c=1==(t[i]>>>o&1)),a(n,u-f)&&(c=!c),g[n][u-f]=c,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||l<=n){n-=e,e=-e;break}}},w=function(t,r,e){for(var n=b.getRSBlocks(t,r),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=C(i[u],l.getLength()-1).mod(l);a[u]=new Array(l.getLength()-1);for(g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=0<=s?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};s.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=x(t);break;case"Alphanumeric":e=m(t);break;case"Byte":e=L(t);break;case"Kanji":e=D(t);break;default:throw"mode:"+r}c.push(e),n=null},s.isDark=function(t,r){if(t<0||l<=t||r<0||l<=r)throw t+","+r;return g[t][r]},s.getModuleCount=function(){return l},s.make=function(){if(u<1){for(var t=1;t<40;t++){for(var r=b.getRSBlocks(t,f),e=M(),n=0;n<c.length;n++){var o=c[n];e.put(o.getMode(),4),e.put(o.getLength(),B.getLengthInBits(o.getMode(),t)),o.write(e)}var i=0;for(n=0;n<r.length;n++)i+=r[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=t}a(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){a(!0,e);var n=B.getLostPoint(s);(0==e||n<t)&&(t=n,r=e)}return r}())},s.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(t,r,e,n){var o={};"object"==typeof t&&(t=(o=t).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,f,c=s.getModuleCount()*t+2*r,g="";for(f="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",g+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',g+=o.scalable?"":' width="'+c+'px" height="'+c+'px"',g+=' viewBox="0 0 '+c+" "+c+'" ',g+=' preserveAspectRatio="xMinYMin meet"',g+=n.text||e.text?' role="img" aria-labelledby="'+p([n.id,e.id].join(" ").trim())+'"':"",g+=">",g+=n.text?'<title id="'+p(n.id)+'">'+p(n.text)+"</title>":"",g+=e.text?'<description id="'+p(e.id)+'">'+p(e.text)+"</description>":"",g+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',g+='<path d="',a=0;a<s.getModuleCount();a+=1)for(u=a*t+r,i=0;i<s.getModuleCount();i+=1)s.isDark(a,i)&&(g+="M"+(i*t+r)+","+u+f);return g+='" stroke="transparent" fill="black"/>',g+="</svg>"},s.createDataURL=function(o,t){o=o||2,t=void 0===t?4*o:t;var r=s.getModuleCount()*o+2*t,i=t,a=r-t;return I(r,r,function(t,r){if(i<=t&&t<a&&i<=r&&r<a){var e=Math.floor((t-i)/o),n=Math.floor((r-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=s.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=s.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=p(e),o+='"'),o+="/>"};var p=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return s.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*s.getModuleCount()+2*t,u=t,f=a-t,c={"██":"█","█ ":"▀"," █":"▄","  ":" "},g={"██":"▀","█ ":"▀"," █":" ","  ":" "},l="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=r&&r<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=r+1&&r+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",l+=t<1&&f<=r+1?g[i]:c[i];l+="\n"}return a%2&&0<t?l.substring(0,l.length-a-1)+Array(1+a).join("▀"):l.substring(0,l.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=s.getModuleCount()*t+2*r,u=r,f=a-r,c=Array(t+1).join("██"),g=Array(t+1).join("  "),l="",h="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),h="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/t))&&(i=0),h+=i?c:g;for(o=0;o<t;o+=1)l+=h+"\n"}return l.substring(0,l.length-1)},s.renderTo2dContext=function(t,r){r=r||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=s.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},s}i.stringToBytes=(i.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,i.createStringToBytes=function(u,f){var i=function(){function t(){var t=r.read();if(-1==t)throw"eof";return t}for(var r=S(u),e=0,n={};;){var o=r.read();if(-1==o)break;var i=t(),a=t()<<8|t();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);if(n<128)r.push(n);else{var o=i[t.charAt(e)];"number"==typeof o?(255&o)==o?r.push(o):(r.push(o>>>8),r.push(255&o)):r.push(a)}}return r}};var r,t,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},e=0,n=1,c=2,g=3,l=4,h=5,s=6,v=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],(t={}).getBCHTypeInfo=function(t){for(var r=t<<10;0<=d(r)-d(1335);)r^=1335<<d(r)-d(1335);return 21522^(t<<10|r)},t.getBCHTypeNumber=function(t){for(var r=t<<12;0<=d(r)-d(7973);)r^=7973<<d(r)-d(7973);return t<<12|r},t.getPatternPosition=function(t){return r[t-1]},t.getMaskFunction=function(t){switch(t){case e:return function(t,r){return(t+r)%2==0};case n:return function(t,r){return t%2==0};case c:return function(t,r){return r%3==0};case g:return function(t,r){return(t+r)%3==0};case l:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case h:return function(t,r){return t*r%2+t*r%3==0};case s:return function(t,r){return(t*r%2+t*r%3)%2==0};case v:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},t.getErrorCorrectPolynomial=function(t){for(var r=C([1],0),e=0;e<t;e+=1)r=r.multiply(C([1,w.gexp(e)],0));return r},t.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+t}}},t.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},t);function d(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r}var w=function(){for(var r=new Array(256),e=new Array(256),t=0;t<8;t+=1)r[t]=1<<t;for(t=8;t<256;t+=1)r[t]=r[t-4]^r[t-5]^r[t-6]^r[t-8];for(t=0;t<255;t+=1)e[r[t]]=t;var n={glog:function(t){if(t<1)throw"glog("+t+")";return e[t]},gexp:function(t){for(;t<0;)t+=255;for(;256<=t;)t-=255;return r[t]}};return n}();function C(n,o){if(void 0===n.length)throw n.length+"/"+o;var r=function(){for(var t=0;t<n.length&&0==n[t];)t+=1;for(var r=new Array(n.length-t+o),e=0;e<n.length-t;e+=1)r[e]=n[e+t];return r}(),i={getAt:function(t){return r[t]},getLength:function(){return r.length},multiply:function(t){for(var r=new Array(i.getLength()+t.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<t.getLength();n+=1)r[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(t.getAt(n)));return C(r,0)},mod:function(t){if(i.getLength()-t.getLength()<0)return i;for(var r=w.glog(i.getAt(0))-w.glog(t.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<t.getLength();n+=1)e[n]^=w.gexp(w.glog(t.getAt(n))+r);return C(e,0).mod(t)}};return i}function p(){var e=[],o={writeByte:function(t){e.push(255&t)},writeShort:function(t){o.writeByte(t),o.writeByte(t>>>8)},writeBytes:function(t,r,e){r=r||0,e=e||t.length;for(var n=0;n<e;n+=1)o.writeByte(t[n+r])},writeString:function(t){for(var r=0;r<t.length;r+=1)o.writeByte(t.charCodeAt(r))},toByteArray:function(){return e},toString:function(){var t="";t+="[";for(var r=0;r<e.length;r+=1)0<r&&(t+=","),t+=e[r];return t+="]"}};return o}var k,A,b=(k=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(t,r){var e=function(t,r){switch(r){case y.L:return k[4*(t-1)+0];case y.M:return k[4*(t-1)+1];case y.Q:return k[4*(t-1)+2];case y.H:return k[4*(t-1)+3];default:return}}(t,r);if(void 0===e)throw"bad rs block @ typeNumber:"+t+"/errorCorrectionLevel:"+r;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],c=e[3*u+1],g=e[3*u+2],l=0;l<f;l+=1)a.push((n=g,o=void 0,(o={}).totalCount=c,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(t){var r=Math.floor(t/8);return 1==(e[r]>>>7-t%8&1)},put:function(t,r){for(var e=0;e<r;e+=1)o.putBit(1==(t>>>r-e-1&1))},getLengthInBits:function(){return n},putBit:function(t){var r=Math.floor(n/8);e.length<=r&&e.push(0),t&&(e[r]|=128>>>n%8),n+=1}};return o},x=function(t){var r=a,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+2<r.length;)t.put(o(r.substring(e,e+3)),10),e+=3;e<r.length&&(r.length-e==1?t.put(o(r.substring(e,e+1)),4):r.length-e==2&&t.put(o(r.substring(e,e+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return e},m=function(t){var r=u,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+1<r.length;)t.put(45*o(r.charAt(e))+o(r.charAt(e+1)),11),e+=2;e<r.length&&t.put(o(r.charAt(e)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return e},L=function(t){var r=o,e=i.stringToBytes(t),n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=0;r<e.length;r+=1)t.put(e[r],8)}};return n},D=function(t){var r=f,e=i.stringToBytesFuncs.SJIS;if(!e)throw"sjis not supported.";!function(){var t=e("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=e(t),n={getMode:function(){return r},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return n},S=function(t){var e=t,n=0,o=0,i=0,r={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var t=e.charAt(n);if(n+=1,"="==t)return i=0,-1;t.match(/^\s$/)||(o=o<<6|a(t.charCodeAt(0)),i+=6)}var r=o>>>i-8&255;return i-=8,r}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return r},I=function(t,r,e){for(var n=function(t,r){var n=t,o=r,l=new Array(t*r),e={setPixel:function(t,r,e){l[r*n+t]=e},write:function(t){t.writeString("GIF87a"),t.writeShort(n),t.writeShort(o),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(n),t.writeShort(o),t.writeByte(0);var r=i(2);t.writeByte(2);for(var e=0;255<r.length-e;)t.writeByte(255),t.writeBytes(r,e,255),e+=255;t.writeByte(r.length-e),t.writeBytes(r,e,r.length-e),t.writeByte(0),t.writeString(";")}},i=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,o=h(),i=0;i<r;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(r)),o.add(String.fromCharCode(e));var a=p(),u=function(t){var e=t,n=0,o=0,r={write:function(t,r){if(t>>>r!=0)throw"length over";for(;8<=n+r;)e.writeByte(255&(t<<n|o)),r-=8-n,t>>>=8-n,n=o=0;o|=t<<n,n+=r},flush:function(){0<n&&e.writeByte(o)}};return r}(a);u.write(r,n);var f=0,c=String.fromCharCode(l[f]);for(f+=1;f<l.length;){var g=String.fromCharCode(l[f]);f+=1,o.contains(c+g)?c+=g:(u.write(o.indexOf(c),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(c+g)),c=g)}return u.write(o.indexOf(c),n),u.write(e,n),u.flush(),a.toByteArray()},h=function(){var r={},e=0,n={add:function(t){if(n.contains(t))throw"dup key:"+t;r[t]=e,e+=1},size:function(){return e},indexOf:function(t){return r[t]},contains:function(t){return void 0!==r[t]}};return n};return e}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=p();n.write(a);for(var u=function(){function e(t){a+=String.fromCharCode(r(63&t))}var n=0,o=0,i=0,a="",t={},r=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return t.writeByte=function(t){for(n=n<<8|255&t,o+=8,i+=1;6<=o;)e(n>>>o-6),o-=6},t.flush=function(){if(0<o&&(e(n<<6-o),o=n=0),i%3!=0)for(var t=3-i%3,r=0;r<t;r+=1)a+="="},t.toString=function(){return a},t}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||57344<=n?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
@@ -82,10 +86,33 @@ p{margin:0}
 .mode-card p{color:var(--muted);font-size:14.5px;line-height:1.55}
 .mode-card .go{margin-top:auto;font-weight:900;color:var(--purple)}
 @media (prefers-color-scheme:dark){.mode-card .go{color:#d6bcff}}
+/* homepage: just two choices — host login / student join */
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:860px;margin:26px auto 0;align-items:stretch}
+@media(max-width:700px){.home-grid{grid-template-columns:1fr}}
+.home-card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:26px 22px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;text-align:center;width:100%}
+button.home-card{transition:transform .15s,border-color .15s}
+button.home-card:hover{transform:translateY(-3px);border-color:var(--purple)}
+.home-card .mc-ico{width:72px;height:72px;margin:0 auto}
+.home-card .mc-ico svg{width:72px;height:72px;display:block}
+.home-card h2{font-size:26px}
+.home-card p{color:var(--muted);font-size:14.5px;line-height:1.55}
+.home-card .go{margin-top:auto;padding-top:10px;font-weight:900;font-size:17px;color:var(--purple)}
+@media (prefers-color-scheme:dark){.home-card .go{color:#d6bcff}}
+.home-card .pin-join-row{max-width:none;margin:14px 0 0;width:100%}
+.home-card .pin-join-row input{min-width:0}
+/* how-it-works: collapsible help inside the host studio */
+details.howit{margin-top:14px;padding:6px 22px}
+details.howit summary{cursor:pointer;font-family:var(--font-display);font-weight:800;font-size:19px;
+  padding:14px 2px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+details.howit summary::-webkit-details-marker{display:none}
+details.howit summary .hint{margin-left:auto;font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--muted)}
+details.howit[open]{padding-bottom:20px}
+details.howit .steps{margin-top:4px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
 .card h2{font-size:24px;margin-bottom:6px}
 .card h3{font-size:18px;margin:18px 0 8px}
-.muted{color:var(--muted)} .small{font-size:13px} .bi-zh{display:block;font-size:.92em;opacity:.82;margin-top:2px}
+.muted{color:var(--muted)} .small{font-size:13px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:12px 20px;
   font-weight:900;font-size:16px;background:var(--purple);color:#fff;box-shadow:0 4px 0 var(--purple-x);transition:transform .1s;text-decoration:none;text-align:center}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--purple-x)}
@@ -98,7 +125,7 @@ p{margin:0}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 .btnrow .btn{flex:1 1 auto}
 label.f{display:block;font-weight:800;margin:14px 0 6px;font-size:15px}
-input[type=text],input[type=url],textarea,select{width:100%;background:var(--card2);border:2px solid var(--line);
+input[type=text],input[type=url],input[type=password],textarea,select{width:100%;background:var(--card2);border:2px solid var(--line);
   border-radius:12px;padding:11px 13px;min-height:46px}
 textarea{resize:vertical;line-height:1.5}
 input[type=file]{width:100%;padding:10px 0;min-height:44px}
@@ -266,7 +293,7 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 .joinbar-main{min-width:0;text-align:left}
 .join-label{font-weight:900;font-size:15px;color:var(--muted)}
 .join-url{font-family:var(--font-display);font-weight:800;font-size:clamp(19px,3.2vw,28px);line-height:1.25;word-break:break-all;margin:2px 0 12px}
-.pin-huge{font-family:var(--font-display);font-weight:800;font-size:clamp(46px,7vw,72px);letter-spacing:.14em;line-height:1.05;color:var(--purple-d)}
+.pin-huge{font-family:var(--font-display);font-weight:800;font-size:clamp(27px,8.6vw,58px);letter-spacing:.04em;white-space:nowrap;line-height:1.05;color:var(--purple-d)}
 @media (prefers-color-scheme:dark){.pin-huge{color:#fff}}
 .joinbar-start{text-align:center}
 .joinbar-start .count-big{font-family:var(--font-display);font-size:44px;font-weight:800;line-height:1}
@@ -296,19 +323,63 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 @media (prefers-color-scheme:dark){.answer-chip.done{background:#123d24;color:#bbf7d0}}
 .answer-chip.offline{opacity:.45}
 .ans.picked{outline:5px solid #fff;box-shadow:0 0 0 8px var(--purple)}
+/* type-the-answer */
+.type-form{margin-top:16px;text-align:center}
+.type-form input[type=text]{font-size:clamp(22px,5vw,30px);font-weight:800;text-align:center;padding:16px;border-radius:16px}
+.type-host-card{margin-top:16px;text-align:center;padding:30px 22px}
+.type-big{font-family:var(--font-display);font-size:clamp(28px,5vw,40px);font-weight:800}
+.correct-banner{margin-top:16px;background:#e6f7ec;border:2px solid #22c55e;color:#14532d;border-radius:16px;padding:14px 16px;font-size:19px;text-align:left;line-height:1.5}
+@media (prefers-color-scheme:dark){.correct-banner{background:#123d24;color:#bbf7d0}}
+.count-row{flex-wrap:wrap}
+.count-row .who{flex:1 1 100%;font-size:13px;color:var(--muted);font-weight:700;padding-left:36px;line-height:1.45}
 .hidden{display:none!important}
+/* connection status pill (top bar) */
+.conn-pill{display:none;align-items:center;gap:7px;background:rgba(255,255,255,.16);color:#fff;
+  border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;min-height:36px;white-space:nowrap}
+.conn-pill.show{display:inline-flex}
+.conn-pill .cdot{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex:none}
+.conn-pill.ok .cdot{background:#22c55e}
+.conn-pill.err .cdot{background:#ef4444}
+@media(max-width:640px){.conn-pill{padding:6px 10px;font-size:12px}.brand-sub small{display:none}#logoutBtn{display:none!important}}
+/* host login */
+.login-wrap{max-width:520px;margin:34px auto 0}
+.login-wrap .card{padding:28px 26px}
+.login-ico{width:92px;height:92px;margin:0 auto 6px}
+.auth-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);
+  border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:14px;box-shadow:var(--shadow)}
+.auth-bar .who{font-weight:900;margin-right:auto}
+.auth-bar .btn{padding:9px 16px;font-size:14.5px}
+.linkbtn{background:none;border:0;color:var(--purple);font-weight:900;padding:10px 6px;font-size:14.5px;text-decoration:underline}
+@media (prefers-color-scheme:dark){.linkbtn{color:#d6bcff}}
+.room-code-input{text-transform:uppercase}
+/* default question packs */
+.pack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+@media(max-width:900px){.pack-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.pack-grid{grid-template-columns:1fr}}
+.pack-btn{text-align:left;background:var(--card2);border:2px solid var(--line);border-radius:18px;
+  padding:16px;display:flex;flex-direction:column;gap:5px;min-height:118px;width:100%;transition:border-color .15s,transform .15s}
+.pack-btn:hover{border-color:var(--purple);transform:translateY(-2px)}
+.pack-btn.on{border-color:var(--purple);background:var(--card);box-shadow:var(--shadow)}
+.pack-badge{align-self:flex-start;background:var(--purple);color:#fff;border-radius:999px;
+  padding:3px 11px;font-weight:900;font-size:12.5px;letter-spacing:.04em}
+.pack-btn b{font-family:var(--font-display);font-size:18px;line-height:1.25}
+.pack-btn .pack-desc{color:var(--muted);font-size:13.5px;line-height:1.45}
+.pack-btn .pack-count{margin-top:auto;font-weight:900;color:var(--purple);font-size:13.5px}
+@media (prefers-color-scheme:dark){.pack-btn .pack-count{color:#d6bcff}}
 </style>
 </head>
 <body>
 <header class="topbar"><div class="topbar-in">
   <button class="brand" id="brandBtn" aria-label="ECAM Quiz Game home">
     <span class="brand-badge">ECAM</span>
-    <span class="brand-sub">Quiz Game<small>英文單字大挑戰</small></span>
+    <span class="brand-sub"><span id="brandTitle">Quiz Game</span><small id="brandSub">English Vocab Challenge</small></span>
   </button>
-  <div class="seg" role="group" aria-label="Language 語言">
-    <button data-lang="en">EN</button><button data-lang="zh">中文</button><button data-lang="both">雙語</button>
+  <span class="conn-pill" id="connPill" role="status"><span class="cdot"></span><span id="connText"></span></span>
+  <div class="seg" role="group" aria-label="Language">
+    <button data-lang="en">EN</button><button data-lang="zh">中文</button>
   </div>
-  <button class="iconbtn" id="musicBtn" aria-label="Music on or off 音樂開關">♪</button>
+  <button class="iconbtn hidden" id="logoutBtn"></button>
+  <button class="iconbtn" id="musicBtn" aria-label="Music on or off">♪</button>
 </div></header>
 <main class="wrap" id="app" aria-live="polite"></main>
 <canvas id="confetti"></canvas>
@@ -323,11 +394,24 @@ function clone(o){return JSON.parse(JSON.stringify(o))}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 var toastTimer=null;
 function toast(msg){var t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
-/* language: en | zh | both */
-var LANG="both";
-function L(en,zh){if(LANG==="en")return en;if(LANG==="zh")return zh;return en+" "+zh}
-function P(en,zh){if(LANG==="en")return esc(en);if(LANG==="zh")return esc(zh);return esc(en)+'<span class="bi-zh">'+esc(zh)+"</span>"}
-function setLang(l){LANG=l;$$("[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===l)});render()}
+/* language: en | zh — one at a time, English by default. The choice is
+   remembered on this device; the UI never shows both languages at once,
+   so the layout stays still. */
+var LANG="en";
+try{var savedLang=window.localStorage.getItem("ecamLang");if(savedLang==="zh"||savedLang==="en")LANG=savedLang}catch(e){}
+function L(en,zh){return LANG==="zh"?zh:en}
+function P(en,zh){return esc(L(en,zh))}
+function setLang(l){
+  LANG=(l==="zh")?"zh":"en";
+  try{window.localStorage.setItem("ecamLang",LANG)}catch(e){}
+  document.documentElement.lang=LANG==="zh"?"zh-Hant":"en";
+  $$("[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG)});
+  var bt=$("#brandTitle"),bs=$("#brandSub");
+  if(bt)bt.textContent=L("Quiz Game","測驗遊戲");
+  if(bs)bs.textContent=L("English Vocab Challenge","英文單字大挑戰");
+  updateAuthUI();updateConnPill();
+  render();
+}
 $$("[data-lang]").forEach(function(b){b.addEventListener("click",function(){setLang(b.getAttribute("data-lang"))})});
 $("#brandBtn").addEventListener("click",function(){
   if(liveHost){toast(L("You are hosting a live room — close the room first if you want to leave.","你正在主持即時房間——想離開請先關閉房間。"));return}
@@ -448,7 +532,7 @@ function randomOutfit(){
   });
   return o;
 }
-function charSVG(id,cls,outfit){return '<svg class="'+(cls||"")+'" viewBox="0 0 100 100" role="img" aria-label="'+esc(charById(id).en)+'">'+charById(id).svg+outfitSVG(outfit,id)+"</svg>"}
+function charSVG(id,cls,outfit){return '<svg class="'+(cls||"")+'" viewBox="0 0 100 100" role="img" aria-label="'+esc(L(charById(id).en,charById(id).zh))+'">'+charById(id).svg+outfitSVG(outfit,id)+"</svg>"}
 function flameSVG(big){
   return '<svg class="flame'+(big?" big":"")+'" viewBox="0 0 24 24" aria-hidden="true">'+
    '<path d="M12 1.6c.7 3.4-.8 5.2-2.3 7C8.1 10.5 6.8 12.2 6.8 14.8A5.4 5.4 0 0 0 12.2 20.2a5.5 5.5 0 0 0 5.4-5.5c0-1.8-.8-3.2-1.7-4.6-.3 1.1-1 1.9-1.9 2.5.5-3.6-.5-7.5-2-11Z" fill="#f97316"/>'+
@@ -470,29 +554,195 @@ function picHTML(image){
 }
 /* ============ quiz data ============ */
 function defaultSettings(){return {timerOn:true,seconds:20,speedPoints:true,leaderboard:true,music:true,shuffleQ:false,shuffleA:true}}
-function sampleQuiz(){return {
-  title:"ECAM English Vocab Challenge",
-  subtitle:"英文單字大挑戰 · Sample 範例題組",
-  settings:defaultSettings(),
+/* Default question packs: English Level 1-3 (CEFR A1, A2, B1) and Math,
+   10 questions each, no History. Interactive mix of vocab meaning,
+   fill-in-the-sentence and everyday conversation; picture-free, four
+   choices each, correct answer in a varied position. Questions stay in
+   English (or Math) whichever UI language the host picked. The host can
+   load a pack in the editor, then edit / save / export / import as usual. */
+/* Type-the-answer checking. Forgiving for phone typing: trim, ignore
+   capitals, extra spaces, apostrophes and hyphens (well-known = well
+   known = wellknown), and trailing punctuation. Numbers match by value
+   (56 = 56.0 = 056, 1/2 = 0.5). With "Accept close spelling" on (the
+   default), a one-letter typo still counts for answers of 5+ letters
+   (applw -> apple) — never for numbers, so 57 never matches 56. Other
+   variants (colour / color) go in the accepted-answers list. */
+function cleanAccepted(x,fallback){
+  var list=[];
+  if(Array.isArray(x))list=x;
+  else if(typeof x==="string")list=x.split(/[\n,;]+/);
+  list=list.map(function(v){return String(v==null?"":v).trim().slice(0,80)}).filter(Boolean);
+  if(!list.length&&fallback!=null&&String(fallback).trim())list=[String(fallback).trim()];
+  return list.slice(0,20);
+}
+function normalizeAnswerText(v){
+  var t=String(v==null?"":v);
+  try{t=t.normalize("NFKC")}catch(e){}
+  t=t.trim().toLowerCase().replace(/[\u2019\u2018`\u00b4]/g,"'");
+  t=t.replace(/'/g,"").replace(/[-\u2010-\u2015_]+/g," ");
+  t=t.replace(/\s+/g," ").trim();
+  t=t.replace(/[\s.!?\u3002\uff01\uff1f,;:\u3001\uff0c\uff1b\uff1a\u2026]+$/,"").trim();
+  return t;
+}
+function numericValue(v){
+  var t=normalizeAnswerText(v).replace(/,/g,"").replace(/^(nt\$|us\$|\$|\u00a3|\u20ac)\s*/,"");
+  var m=t.match(/^([+-]?\d+(?:\.\d+)?)\s*\/\s*([+-]?\d+(?:\.\d+)?)$/);
+  if(m){var d=parseFloat(m[2]);return d===0?null:parseFloat(m[1])/d}
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(t)?parseFloat(t):null;
+}
+function editDistanceAtMost1(a,b){
+  if(a===b)return true;
+  var la=a.length,lb=b.length;
+  if(Math.abs(la-lb)>1)return false;
+  if(la===lb){
+    var diff=[];
+    for(var i=0;i<la;i++)if(a[i]!==b[i])diff.push(i);
+    if(diff.length===1)return true;
+    return diff.length===2&&diff[1]===diff[0]+1&&
+      a[diff[0]]===b[diff[1]]&&a[diff[1]]===b[diff[0]];
+  }
+  if(la>lb){var tmp=a;a=b;b=tmp;la=a.length;lb=b.length}
+  var x=0,y=0,skipped=false;
+  while(x<la&&y<lb){
+    if(a[x]===b[y]){x++;y++}
+    else{if(skipped)return false;skipped=true;y++}
+  }
+  return true;
+}
+function isTypedCorrect(typed,accepted,closeSpelling){
+  var t=normalizeAnswerText(typed);
+  if(!t)return false;
+  var tn=numericValue(typed);
+  return (accepted||[]).some(function(acc){
+    var a=normalizeAnswerText(acc);
+    if(!a)return false;
+    if(t===a||t.replace(/ /g,"")===a.replace(/ /g,""))return true;
+    var an=numericValue(acc);
+    if(tn!==null&&an!==null)return Math.abs(tn-an)<1e-9;
+    if(closeSpelling===false||/\d/.test(t)||/\d/.test(a))return false;
+    var ac=a.replace(/ /g,""),tc=t.replace(/ /g,"");
+    if(ac.length<5)return false;
+    return editDistanceAtMost1(tc,ac)||editDistanceAtMost1(t,a);
+  });
+}
+function packQ(text,options,correct){
+  return {text:text,image:"",type:"mc",options:options,correct:correct,
+    accepted:[options[correct]],closeSpelling:true,points:1000,seconds:0};
+}
+var QUESTION_PACKS=[
+ {id:"en1",badge:"CEFR A1",
+  nameEn:"English Level 1",nameZh:"英文 Level 1",
+  descEn:"Simple everyday English",descZh:"簡單日常英文",
+  title:"English Level 1 · CEFR A1",subtitle:"Everyday English — 10 questions",
   questions:[
-   {text:'What does "reluctant" mean?',image:"",type:"mc",options:["不情願的","非常興奮的","疲倦的","好奇的"],correct:0,points:1000,seconds:0},
-   {text:'Choose the correct word: "Please ___ your homework before Friday."',image:"",type:"mc",options:["submit","admit","permit","commit"],correct:0,points:1000,seconds:0},
-   {text:'Which word means「腳踏車」?',image:"",type:"mc",options:["bicycle","motorcycle","tricycle","scooter"],correct:0,points:1000,seconds:0},
-   {text:'"Break the ice" means to start a conversation in a friendly way.',image:"",type:"tf",options:["True 是真的","False 是假的"],correct:0,points:1000,seconds:0},
-   {text:'Which word is closest in meaning to "accurate"?',image:"",type:"mc",options:["precise","rough","quick","loud"],correct:0,points:1000,seconds:0},
-   {text:'What does "deadline" mean?',image:"",type:"mc",options:["截止期限","死亡路線","熱線電話","底線"],correct:0,points:1000,seconds:0},
-   {text:"Choose the correct sentence.",image:"",type:"mc",options:["I have lived here since 2020.","I am live here since 2020.","I lives here since 2020.","I living here since 2020."],correct:0,points:1000,seconds:0},
-   {text:'"Generous" describes a person who likes to share.',image:"",type:"tf",options:["True 是真的","False 是假的"],correct:0,points:1000,seconds:0}
-  ]}}
+   packQ("She ___ a teacher.",["are","is","am","be"],1),
+   packQ('What does "hungry" mean?',["tired","thirsty","wanting food","happy"],2),
+   packQ('"___ you like coffee?" "Yes, I do."',["Do","Does","Is","Are"],0),
+   packQ("Where do you buy bread?",["at a library","at a hospital","at an airport","at a bakery"],3),
+   packQ("I ___ to school by bus every day.",["goes","go","going","went"],1),
+   packQ('What is the opposite of "big"?',["small","long","hot","new"],0),
+   packQ('"How much is this shirt?"',["I'm fine, thanks.","At seven o'clock.","It's twenty dollars.","Yes, please."],2),
+   packQ("Which sentence is correct?",["She have a cat.","She haves a cat.","She is have a cat.","She has a cat."],3),
+   packQ('"It\'s half past seven" means…',["7:30","7:15","6:30","7:45"],0),
+   packQ("Can you ___ me, please? I don't understand.",["listen","say","help","watch"],2)
+  ]},
+ {id:"en2",badge:"CEFR A2",
+  nameEn:"English Level 2",nameZh:"英文 Level 2",
+  descEn:"Past, plans and comparisons",descZh:"過去式、計畫與比較級",
+  title:"English Level 2 · CEFR A2",subtitle:"Past, plans and everyday life — 10 questions",
+  questions:[
+   packQ("Yesterday we ___ to the night market.",["go","goes","went","going"],2),
+   packQ('What does "borrow" mean?',["take something and return it later","buy something forever","give something as a gift","lose something"],0),
+   packQ("Taipei 101 is ___ than most buildings in the city.",["tall","tallest","more tall","taller"],3),
+   packQ('"I have a headache." What is good advice?',["You should run very fast.","You should rest and drink some water.","You should not sleep tonight.","You should work all night."],1),
+   packQ("There isn't ___ milk left in the fridge.",["some","many","any","a"],2),
+   packQ("She is going to ___ her friend tomorrow.",["visit","visits","visited","visiting"],0),
+   packQ("Please ___ the light. It's too dark in here.",["switch off","switch on","close","open"],1),
+   packQ("Which sentence is correct?",["He cooking when I called.","He was cook when I called.","He were cooking when I called.","He was cooking when I called."],3),
+   packQ('"How often do you exercise?"',["Twice a week.","At the gym.","With my friend.","Very strong."],0),
+   packQ('What does "usually" mean?',["never","only once","most of the time","right now"],2)
+  ]},
+ {id:"en3",badge:"CEFR B1",
+  nameEn:"English Level 3",nameZh:"英文 Level 3",
+  descEn:"Grammar in real-life situations",descZh:"真實情境中的文法運用",
+  title:"English Level 3 · CEFR B1",subtitle:"Real-life English and grammar in use — 10 questions",
+  questions:[
+   packQ("I have ___ finished my homework, so I can relax now.",["already","yet","ever","still"],0),
+   packQ("If it rains tomorrow, we ___ at home.",["would stayed","stays","stayed","will stay"],3),
+   packQ("This bridge ___ in 1999.",["builds","was built","has build","building"],1),
+   packQ('What does "essential" mean?',["easy to forget","not needed","very important","very expensive"],2),
+   packQ("She suggested ___ a short break.",["taking","to take","take","takes"],0),
+   packQ("The man ___ lives next door is a doctor.",["which","where","whom","who"],3),
+   packQ('"I\'ve been working here since 2021" means…',["I stopped working here in 2021.","I started in 2021 and still work here.","I will start working here in 2021.","I only worked here during 2021."],1),
+   packQ('"Although she was tired, she finished the report" means…',["She finished it even though she was tired.","She didn\'t finish it because she was tired.","She finished it because she slept well.","She was not tired at all."],0),
+   packQ("Can you look ___ my cat and feed her while I'm away?",["for","up","after","into"],2),
+   packQ('"Would you mind if I opened the window?" Which reply means "Yes, that\'s fine"?',["I'd rather you didn't.","Not at all. Go ahead.","Yes, I mind.","Please don't."],1)
+  ]},
+ {id:"math",badge:"MATH",
+  nameEn:"Math",nameZh:"數學",
+  descEn:"Mental arithmetic and logic",descZh:"心算與邏輯",
+  title:"Math Challenge",subtitle:"Mental maths and logic — 10 questions",
+  questions:[
+   packQ("What is 15% of 200?",["20","25","30","35"],2),
+   packQ("What comes next? 3, 6, 12, 24, ___",["36","48","30","72"],1),
+   packQ("A shirt costs NT$800 and is 25% off. How much do you pay?",["NT$600","NT$650","NT$700","NT$750"],0),
+   packQ("What is 7 × 8 + 6?",["98","84","68","62"],3),
+   packQ("A bus travels 60 km in 45 minutes. What is its speed?",["60 km/h","80 km/h","90 km/h","75 km/h"],1),
+   packQ("Which number is the largest?",["0.9","0.09","0.99","0.909"],2),
+   packQ("If 5 workers make 5 toys in 5 minutes, how long do 10 workers need to make 10 toys?",["5 minutes","10 minutes","25 minutes","50 minutes"],0),
+   packQ("A square has a perimeter of 36 cm. How long is one side?",["6 cm","8 cm","12 cm","9 cm"],3),
+   packQ("Today is Wednesday. What day will it be in 10 days?",["Friday","Saturday","Sunday","Monday"],1),
+   packQ("Mia is twice as old as Leo. Leo is 9. How old will Mia be in 6 years?",["24","21","18","30"],0)
+  ]}
+];
+function packById(id){
+  for(var i=0;i<QUESTION_PACKS.length;i++)if(QUESTION_PACKS[i].id===id)return QUESTION_PACKS[i];
+  return QUESTION_PACKS[0];
+}
+function packQuiz(id){
+  var p=packById(id);
+  return {title:p.title,subtitle:p.subtitle,
+    settings:(typeof quiz!=="undefined"&&quiz&&quiz.settings)?clone(quiz.settings):defaultSettings(),
+    questions:clone(p.questions)};
+}
+function sampleQuiz(){return packQuiz("en1")}
+/* "Edited" = title, subtitle or questions differ from what was last
+   loaded / imported. Game settings are kept when a pack loads, so
+   changing only settings never triggers the replace confirmation. */
+function quizContentSnapshot(){
+  return JSON.stringify({title:quiz.title,subtitle:quiz.subtitle,questions:quiz.questions});
+}
+function quizEdited(){return quizContentSnapshot()!==loadedContentSnapshot}
+function loadQuestionPack(id){
+  quiz=packQuiz(id);currentPackId=id;pendingPackId=null;editIdx=0;
+  loadedContentSnapshot=quizContentSnapshot();
+  render();
+  toast(L("Loaded: "+packById(id).nameEn+" ("+quiz.questions.length+" questions). Edit anything you like, then create your room.",
+          "已載入："+packById(id).nameZh+"（"+quiz.questions.length+" 題）。可以自由編輯，再建立房間。"));
+}
 var screen="home";
-var quiz=sampleQuiz();
+var quiz=sampleQuiz(); /* default loaded pack: English Level 1 (CEFR A1) */
+var currentPackId="en1";
+var pendingPackId=null;
+var loadedContentSnapshot=quizContentSnapshot();
 var editIdx=0;
 var player={name:"",char:"panda",outfit:defaultOutfit()};
 var liveHost=null;
 var liveStudent=null;
 var roomCreating=false;
 var roomError="";
-var hostedBaseUrl=savedHostedBaseUrl(); /* host pastes their GitHub Pages address once; remembered */
+var hostedBaseUrl=savedHostedBaseUrl()||detectedHostedBaseUrl();
+/* On a public host (GitHub Pages, Netlify, ...) the student link is simply
+   this page's address, so fill it in automatically. Anywhere else (local
+   file, preview iframe) leave it blank for the host to paste once. */
+function detectedHostedBaseUrl(){
+  try{
+    var h=window.location.hostname||"";
+    if(!/^https?:$/.test(window.location.protocol))return "";
+    if(!/(^|\.)(github\.io|gitlab\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|firebaseapp\.com)$/.test(h))return "";
+    return normalizeBaseUrl(window.location.protocol+"//"+window.location.host+window.location.pathname);
+  }catch(e){return ""}
+}
 function savedHostedBaseUrl(){
   try{return normalizeBaseUrl(window.localStorage.getItem("ecamHostedBaseUrl")||"")}catch(e){return ""}
 }
@@ -507,8 +757,12 @@ function normalizeQuiz(q){
   q.questions=q.questions.map(function(x){
     var opts=(x.options||[]).map(String).slice(0,4);
     while(opts.length<2)opts.push("");
-    return {text:String(x.text||""),image:String(x.image||"").indexOf("builtin:")===0?"":String(x.image||""),type:x.type==="tf"?"tf":"mc",
-      options:opts,correct:Math.min(Math.max(0,x.correct|0),opts.length-1),
+    var correct=Math.min(Math.max(0,x.correct|0),opts.length-1);
+    return {text:String(x.text||""),image:String(x.image||"").indexOf("builtin:")===0?"":String(x.image||""),
+      type:(x.type==="tf"||x.type==="type")?x.type:"mc",
+      options:opts,correct:correct,
+      accepted:cleanAccepted(x.accepted,opts[correct]),
+      closeSpelling:x.closeSpelling!==false,
       points:[0,500,1000,2000].indexOf(x.points)>=0?x.points:1000,seconds:x.seconds|0};
   });
   return q;
@@ -519,7 +773,12 @@ function validateQuiz(q){
   if(!q.questions.length)errs.push(L("Add at least one question.","至少要有一題。"));
   q.questions.forEach(function(x,i){
     if(!x.text.trim())errs.push(L("Question ","第 ")+(i+1)+L(" has no text."," 題沒有題目。"));
-    x.options.forEach(function(o,j){if(!o.trim())errs.push(L("Question ","第 ")+(i+1)+L(", option "," 題選項 ")+(j+1)+L(" is empty."," 是空白的。"))});
+    if(x.type==="type"){
+      if(!cleanAccepted(x.accepted).length)
+        errs.push(L("Question ","第 ")+(i+1)+L(" needs at least one accepted answer."," 題至少要有一個可接受答案。"));
+    }else{
+      x.options.forEach(function(o,j){if(!o.trim())errs.push(L("Question ","第 ")+(i+1)+L(", option "," 題選項 ")+(j+1)+L(" is empty."," 是空白的。"))});
+    }
   });
   return errs;
 }
@@ -661,12 +920,317 @@ function jingle(kind){
   else if(kind==="pop")note(880,t,0.1,"sine",0.1);
 }
 function updateMusicBtn(){$("#musicBtn").textContent=audio.on?"♪":"✕";$("#musicBtn").style.opacity=audio.on?"1":".65"}
+/* Subtle UI click sounds (WebAudio, no audio files). The top-bar music
+   toggle mutes these too, along with music and jingles. Elements that
+   already play their own sound (answer tiles, characters, outfits,
+   the music button itself) are skipped so nothing doubles up. */
+function clickSound(kind){
+  if(!audio.on)return;
+  ensureAudio();if(!audio.ctx)return;
+  var t=audio.ctx.currentTime+0.01;
+  if(kind==="join"){
+    note(659.3,t,0.12,"sine",0.06);note(880,t+0.07,0.16,"sine",0.06);
+  }else if(kind==="toggle"){
+    note(520,t,0.07,"sine",0.035);
+  }else{
+    note(740,t,0.06,"sine",0.04);note(988,t+0.03,0.05,"sine",0.025);
+  }
+}
+if(typeof document.addEventListener==="function"){
+  document.addEventListener("click",function(e){
+    var el=e.target;
+    while(el&&el!==document.body){
+      if(el.tagName==="BUTTON"||el.tagName==="INPUT"||
+         el.tagName==="SELECT"||el.tagName==="LABEL")break;
+      el=el.parentNode;
+    }
+    if(!el||el===document.body||el.disabled)return;
+    if(el.id==="musicBtn")return;
+    if(el.getAttribute){
+      if(el.getAttribute("data-ans")!=null)return;      /* answer pop */
+      if(el.getAttribute("data-char")!=null)return;     /* character pop */
+      if(el.getAttribute("data-outfit-slot")!=null)return; /* outfit pop */
+    }
+    if(el.tagName==="INPUT"&&el.type==="text")return;
+    if(el.tagName==="INPUT"&&el.type==="url")return;
+    if(el.tagName==="INPUT"&&el.type==="password")return;
+    if(el.id==="joinRoom"||el.id==="hostStart"||el.id==="createRoom"||
+       el.id==="homePinJoin"||el.id==="pinJoin"||el.id==="authSubmit"){
+      clickSound("join");return;
+    }
+    clickSound(el.tagName==="INPUT"||el.tagName==="LABEL"?"toggle":"click");
+  },true);
+}
 $("#musicBtn").addEventListener("click",function(){
   audio.on=!audio.on;ensureAudio();
   if(audio.on&&audio.mode)setMusic(audio.mode);else if(!audio.on&&audio.timer){clearInterval(audio.timer);audio.timer=null}
   updateMusicBtn();toast(audio.on?L("Music on","音樂開"):L("Music off","音樂關"));
 });
 updateMusicBtn();
+
+/* ============ host login (this device only) ============
+   No username/password is built into this file. The first time the host
+   studio is opened on a device, the teacher creates their own username
+   and password; only a salted SHA-256 hash is kept in localStorage.
+   This is a front-end gate for the host studio on that device/browser —
+   it is not server security, and students never log in. */
+var AUTH_KEY="ecamHostAuthV1",AUTH_SESSION_KEY="ecamHostSessionV1";
+var hostAuthed=false,hostUser="",authMode="login",authError="",authNotice="";
+var loginFails=0,loginLockUntil=0,authResetArmed=false;
+try{
+  var lock=JSON.parse(window.localStorage.getItem("ecamHostLockV1")||"null");
+  if(lock){loginFails=lock.fails|0;loginLockUntil=lock.until||0}
+}catch(e){}
+function storedAuth(){
+  try{var a=JSON.parse(window.localStorage.getItem(AUTH_KEY)||"null");
+    return a&&a.user&&a.salt&&a.hash?a:null}catch(e){return null}
+}
+function saveLock(){
+  try{window.localStorage.setItem("ecamHostLockV1",
+    JSON.stringify({fails:loginFails,until:loginLockUntil}))}catch(e){}
+}
+function randHex(bytes){
+  var a=new Uint8Array(bytes);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+  else for(var i=0;i<bytes;i++)a[i]=Math.floor(Math.random()*256);
+  return Array.prototype.map.call(a,function(b){
+    return ("0"+b.toString(16)).slice(-2)}).join("");
+}
+function fallbackHash(str){
+  var h1=5381,h2=2166136261;
+  for(var r=0;r<2000;r++)for(var i=0;i<str.length;i++){
+    var c=str.charCodeAt(i);
+    h1=((h1*33)^c)>>>0;h2=((h2^c)*16777619)>>>0;
+  }
+  return ("0000000"+h1.toString(16)).slice(-8)+"-"+("0000000"+h2.toString(16)).slice(-8);
+}
+function hashPassword(salt,user,password){
+  var material="ecam-quiz-host-v1|"+salt+"|"+String(user).trim().toLowerCase()+"|"+password;
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(material))
+      .then(function(buf){
+        return {algo:"sha256",hash:Array.prototype.map.call(new Uint8Array(buf),
+          function(b){return ("0"+b.toString(16)).slice(-2)}).join("")};
+      },function(){return {algo:"fallback",hash:fallbackHash(material)}});
+  }
+  return Promise.resolve({algo:"fallback",hash:fallbackHash(material)});
+}
+function setHostSession(on,user){
+  hostAuthed=!!on;hostUser=on?(user||""):"";
+  try{
+    if(on)window.sessionStorage.setItem(AUTH_SESSION_KEY,hostUser);
+    else window.sessionStorage.removeItem(AUTH_SESSION_KEY);
+  }catch(e){}
+  updateAuthUI();
+}
+function restoreHostSession(){
+  var a=storedAuth();if(!a)return;
+  try{
+    var u=window.sessionStorage.getItem(AUTH_SESSION_KEY);
+    if(u&&u===a.user){hostAuthed=true;hostUser=u}
+  }catch(e){}
+}
+function updateAuthUI(){
+  var b=$("#logoutBtn");if(!b)return;
+  b.classList.toggle("hidden",!hostAuthed);
+  b.textContent=L("Log out","登出");
+  b.setAttribute("aria-label",L("Log out of host studio","登出老師出題區"));
+}
+function goHostStudio(){
+  ensureAudio();
+  if(hostAuthed){screen="editor";render();return}
+  authMode=storedAuth()?"login":"setup";
+  authError="";authNotice="";authResetArmed=false;
+  screen="login";render();
+}
+function hostLogout(){
+  if(liveHost&&!liveHost.ended){
+    toast(L("Close the live room first, then log out.","請先關閉即時房間，再登出。"));return;
+  }
+  setHostSession(false);
+  authMode=storedAuth()?"login":"setup";authError="";authNotice="";
+  screen="home";render();
+  toast(L("Logged out. Students can still join with a room code.","已登出。學生仍可用房間代碼加入。"));
+}
+function viewLogin(){
+  var a=storedAuth();
+  var mode=authMode;
+  if(mode==="setup"&&a&&!hostAuthed)mode="login";
+  if(mode==="change"&&!hostAuthed)mode=a?"login":"setup";
+  var lockLeft=Math.max(0,Math.ceil((loginLockUntil-Date.now())/1000));
+  var title,sub,btn;
+  if(mode==="setup"){
+    title=L("Create your host login","建立老師登入帳號");
+    sub=L("First time on this device: choose a username and password for the host studio. They are stored only on this device (as a scrambled hash) — nobody else needs them, and students never log in.",
+          "這台裝置第一次使用：請設定老師出題區的帳號和密碼。只會存在這台裝置上（加密雜湊），不需要告訴任何人，學生也不用登入。");
+    btn=L("Create login & open host studio","建立帳號，進入出題區");
+  }else if(mode==="change"){
+    title=L("Change host login","更改老師登入");
+    sub=L("Enter your current password, then choose a new username and/or password for this device.",
+          "輸入目前的密碼，再設定這台裝置的新帳號和／或新密碼。");
+    btn=L("Save new login","儲存新登入資料");
+  }else{
+    title=L("Host login","老師登入");
+    sub=L("Log in to open the host studio on this device. Students join with the QR code or room code — no login for them.",
+          "登入後開啟這台裝置的老師出題區。學生用 QR code 或房間代碼加入，不用登入。");
+    btn=L("Log in","登入");
+  }
+  return '<div class="login-wrap"><div class="card" style="text-align:center">'+
+   '<div class="login-ico">'+charSVG("owl")+"</div>"+
+   "<h2>"+esc(title)+"</h2>"+
+   '<p class="muted" style="line-height:1.6">'+esc(sub)+"</p>"+
+   (authNotice?'<div class="notice info" style="text-align:left">'+esc(authNotice)+"</div>":"")+
+   (authError?'<div class="notice err" style="text-align:left">'+esc(authError)+"</div>":"")+
+   (lockLeft>0&&mode==="login"?'<div class="notice warn" style="text-align:left">'+
+     esc(L("Too many wrong tries. Try again in "+lockLeft+" seconds.",
+           "輸入錯誤太多次，請在 "+lockLeft+" 秒後再試。"))+"</div>":"")+
+   '<form id="authForm" autocomplete="on" style="text-align:left">'+
+   (mode==="change"
+     ?'<label class="f" for="authCurrent">'+L("Current password","目前的密碼")+'</label>'+
+      '<input type="password" id="authCurrent" autocomplete="current-password" required>'
+     :"")+
+   '<label class="f" for="authUser">'+L("Username","帳號")+'</label>'+
+   '<input type="text" id="authUser" autocomplete="username" maxlength="30" value="'+
+     esc(mode==="change"?hostUser:(a&&mode==="login"?a.user:""))+'" placeholder="'+
+     L("e.g. jose","例：jose")+'" required>'+
+   '<label class="f" for="authPass">'+(mode==="change"?L("New password","新密碼"):L("Password","密碼"))+'</label>'+
+   '<input type="password" id="authPass" autocomplete="'+(mode==="login"?"current-password":"new-password")+
+     '" placeholder="'+L("At least 6 characters","至少 6 個字元")+'" required>'+
+   (mode!=="login"
+     ?'<label class="f" for="authPass2">'+L("Type the password again","再輸入一次密碼")+'</label>'+
+      '<input type="password" id="authPass2" autocomplete="new-password" required>'
+     :"")+
+   '<div class="btnrow"><button class="btn accent big" type="submit" id="authSubmit"'+
+     (lockLeft>0&&mode==="login"?" disabled":"")+">"+esc(btn)+"</button></div>"+
+   "</form>"+
+   '<p class="small muted" style="margin-top:14px;line-height:1.6">'+
+     esc(L("This login only locks the host studio in this browser. It is not a school account and does not protect the room code — keep the room code private until class.",
+           "這個登入只鎖住這個瀏覽器裡的出題區，不是學校帳號，也無法保護房間代碼——上課前請勿公開房間代碼。"))+"</p>"+
+   (mode==="login"
+     ?'<button class="linkbtn" id="authReset">'+
+       esc(authResetArmed
+         ?L("Tap again to erase this device's host login and create a new one",
+            "再按一次，清除這台裝置的老師登入並重新建立")
+         :L("Forgot password? Reset this device's host login","忘記密碼？重設這台裝置的老師登入"))+"</button>"
+     :"")+
+   (mode==="change"
+     ?'<button class="linkbtn" id="authCancel">'+L("Cancel","取消")+"</button>":"")+
+   '<div class="btnrow" style="max-width:360px;margin:10px auto 0">'+
+   '<button class="btn ghost" id="authHome">← '+L("Home","回首頁")+"</button></div>"+
+   "</div></div>";
+}
+function bindLogin(){
+  var form=$("#authForm");
+  var lockTimer=null;
+  if(loginLockUntil>Date.now()&&authMode==="login"){
+    lockTimer=setInterval(function(){
+      if(screen!=="login"){clearInterval(lockTimer);return}
+      if(loginLockUntil<=Date.now()){clearInterval(lockTimer);authError="";render()}
+    },1000);
+  }
+  var home=$("#authHome");
+  if(home)home.addEventListener("click",function(){screen="home";render()});
+  var cancel=$("#authCancel");
+  if(cancel)cancel.addEventListener("click",function(){screen="editor";render()});
+  var reset=$("#authReset");
+  if(reset)reset.addEventListener("click",function(){
+    if(!authResetArmed){authResetArmed=true;render();return}
+    try{window.localStorage.removeItem(AUTH_KEY)}catch(e){}
+    setHostSession(false);
+    loginFails=0;loginLockUntil=0;saveLock();authResetArmed=false;
+    authMode="setup";authError="";
+    authNotice=L("Old host login erased from this device. Create a new one below.",
+                 "這台裝置的舊老師登入已清除，請在下方建立新的。");
+    render();
+  });
+  if(!form)return;
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    var a=storedAuth();
+    var mode=authMode;
+    if(mode==="setup"&&a&&!hostAuthed)mode="login";
+    var user=($("#authUser").value||"").trim();
+    var pass=$("#authPass").value||"";
+    function fail(msg){authError=msg;authNotice="";render()}
+    if(user.length<3)return fail(L("Username needs at least 3 characters.","帳號至少需要 3 個字元。"));
+    if(mode!=="login"){
+      var pass2=$("#authPass2")?$("#authPass2").value:"";
+      if(pass.length<6)return fail(L("Password needs at least 6 characters.","密碼至少需要 6 個字元。"));
+      if(pass!==pass2)return fail(L("The two passwords do not match.","兩次輸入的密碼不一致。"));
+    }
+    var submit=$("#authSubmit");if(submit)submit.disabled=true;
+    if(mode==="login"){
+      if(loginLockUntil>Date.now()){
+        return fail(L("Too many wrong tries — wait a moment and try again.",
+                      "輸入錯誤太多次，請稍等一下再試。"));
+      }
+      if(!a){authMode="setup";render();return}
+      hashPassword(a.salt,user,pass).then(function(r){
+        if(user.toLowerCase()===a.user.toLowerCase()&&r.hash===a.hash){
+          loginFails=0;loginLockUntil=0;saveLock();
+          setHostSession(true,a.user);
+          authError="";authNotice="";screen="editor";render();
+          toast(L("Welcome back, "+a.user+"!","歡迎回來，"+a.user+"！"));
+        }else{
+          loginFails++;
+          if(loginFails>=5){
+            loginLockUntil=Date.now()+60000;loginFails=0;
+            authError=L("Too many wrong tries. Login is locked for 60 seconds.",
+                        "輸入錯誤太多次，登入已鎖定 60 秒。");
+          }else{
+            authError=L("Wrong username or password. ("+loginFails+" of 5 tries)",
+                        "帳號或密碼錯誤。（已試 "+loginFails+" / 5 次）");
+          }
+          saveLock();authNotice="";render();
+        }
+      });
+      return;
+    }
+    function saveNew(){
+      var salt=randHex(16);
+      hashPassword(salt,user,pass).then(function(r){
+        try{window.localStorage.setItem(AUTH_KEY,JSON.stringify(
+          {user:user,salt:salt,hash:r.hash,algo:r.algo,createdAt:Date.now()}))}catch(e){}
+        loginFails=0;loginLockUntil=0;saveLock();
+        setHostSession(true,user);
+        authError="";authNotice="";screen="editor";render();
+        toast(mode==="change"
+          ?L("Host login updated.","老師登入已更新。")
+          :L("Host login created — welcome, "+user+"!","老師登入已建立，歡迎 "+user+"！"));
+      });
+    }
+    if(mode==="change"){
+      var current=$("#authCurrent")?$("#authCurrent").value:"";
+      if(!a){authMode="setup";render();return}
+      hashPassword(a.salt,a.user,current).then(function(r){
+        if(r.hash!==a.hash)
+          return fail(L("Current password is wrong.","目前的密碼錯誤。"));
+        saveNew();
+      });
+      return;
+    }
+    saveNew();
+  });
+}
+/* ============ connection status pill ============ */
+var connStatus={active:false,count:0,total:3};
+function setConnStatus(active,count,total){
+  connStatus={active:!!active,count:count|0,total:total||3};
+  updateConnPill();
+}
+function updateConnPill(){
+  var pill=$("#connPill"),txt=$("#connText");
+  if(!pill||!txt)return;
+  pill.classList.toggle("show",connStatus.active);
+  pill.classList.toggle("ok",connStatus.active&&connStatus.count>0);
+  pill.classList.toggle("err",connStatus.active&&connStatus.count===0);
+  txt.textContent=!connStatus.active?""
+    :connStatus.count>0
+      ?L("Live · "+connStatus.count+"/"+connStatus.total+" channels",
+         "已連線 · "+connStatus.count+"/"+connStatus.total+" 條通道")
+      :L("Connecting…","連線中…");
+}
+
 /* ============ shared UI bits ============ */
 function copyText(txt,msg){
   function done(){toast(msg||L("Copied!","已複製！"))}
@@ -681,7 +1245,8 @@ function download(name,content,type){
   var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
   setTimeout(function(){URL.revokeObjectURL(url);a.remove()},400);
 }
-/* ============ LIVE ROOM CORE (pure logic, host browser is the hub) ============ */
+/* ============ LIVE ROOM CORE (pure logic; host tab owns the room state) ============ */
+var MAX_PLAYERS=100; /* hard cap; up to 50 recommended for smooth class use */
 function pointsFor(base,elapsedMs,totalMs,settings){
   if(base<=0)return 0;
   if(!settings.timerOn||!settings.speedPoints||!totalMs)return base;
@@ -693,12 +1258,18 @@ function prepareSessionQuestions(qz){
   if(qz.settings.shuffleQ)order=shuffle(order);
   return order.map(function(qi){
     var q=qz.questions[qi];
+    var seconds=q.seconds>0?q.seconds:qz.settings.seconds;
+    if(q.type==="type"){
+      return {text:q.text,image:q.image||"",type:"type",options:[],correct:-1,
+        accepted:cleanAccepted(q.accepted,q.options&&q.options[q.correct]),
+        closeSpelling:q.closeSpelling!==false,points:q.points,seconds:seconds};
+    }
     var opts=q.options.map(function(text,i){return {text:text,correct:i===q.correct}});
     if(qz.settings.shuffleA&&q.type!=="tf")opts=shuffle(opts);
     var correct=0;opts.forEach(function(o,i){if(o.correct)correct=i});
     return {text:q.text,image:q.image||"",type:q.type,
       options:opts.map(function(o){return o.text}),correct:correct,
-      points:q.points,seconds:q.seconds>0?q.seconds:qz.settings.seconds};
+      accepted:[],closeSpelling:true,points:q.points,seconds:seconds};
   });
 }
 function normalizeName(name){return String(name||"").trim().replace(/\s+/g," ").toLowerCase()}
@@ -721,12 +1292,14 @@ function addOrReclaimPlayer(room,info){
       return {player:p,reclaimed:true,renamed:false};
     }
   }
-  /* Same name as a disconnected player = that student rejoining (e.g. after a
-     refresh). Give them their score and streak back instead of a duplicate. */
+  /* Same name as a disconnected (or long-silent) player = that student
+     rejoining (e.g. after a refresh). Give them their score and streak
+     back instead of a duplicate. A same-name student who is still active
+     keeps their name and the newcomer is renamed (Name 2, ...). */
   var key=normalizeName(info.name);
   for(i=0;i<room.players.length;i++){
     p=room.players[i];
-    if(!p.connected&&normalizeName(p.name)===key){
+    if((!p.connected||now-(p.lastSeen||0)>9000)&&normalizeName(p.name)===key){
       p.id=info.id;p.char=info.char;p.outfit=clone(info.outfit||defaultOutfit());
       p.connected=true;p.lastSeen=now;
       return {player:p,reclaimed:true,renamed:false};
@@ -739,19 +1312,34 @@ function addOrReclaimPlayer(room,info){
   room.players.push(p);
   return {player:p,reclaimed:false,renamed:display!==String(info.name||"").trim()};
 }
+function isReclaimable(room,info){
+  var key=normalizeName(info.name),now=Date.now();
+  return room.players.some(function(p){
+    return p.id===info.id||
+      ((!p.connected||now-(p.lastSeen||0)>9000)&&normalizeName(p.name)===key);
+  });
+}
 function findPlayer(room,id){
   for(var i=0;i<room.players.length;i++)if(room.players[i].id===id)return room.players[i];
   return null;
 }
-function recordAnswer(room,playerId,idx,pick,now){
+function recordAnswer(room,playerId,idx,pick,now,text){
   if(room.phase!=="question"||idx!==room.idx)return null;
   var p=findPlayer(room,playerId);if(!p||p.answers[idx])return null;
   var q=room.questions[idx];
-  if(pick<0||pick>=q.options.length)return null;
+  var typed="",right;
+  if(q.type==="type"){
+    typed=String(text==null?"":text).trim().slice(0,80);
+    if(!typed)return null;
+    pick=0; /* sentinel: answered (the typed text stays host-side) */
+    right=isTypedCorrect(typed,q.accepted,q.closeSpelling);
+  }else{
+    if(pick<0||pick>=q.options.length)return null;
+    right=pick===q.correct;
+  }
   var elapsed=Math.max(0,(now||Date.now())-room.startedAt);
-  var right=pick===q.correct;
   var earned=right?pointsFor(q.points,elapsed,q.seconds*1000,room.settings):0;
-  p.answers[idx]={pick:pick,correct:right,earned:earned,elapsedMs:elapsed};
+  p.answers[idx]={pick:pick,text:typed,correct:right,earned:earned,elapsedMs:elapsed};
   p.score+=earned;
   if(right){p.correct++;p.streak++;p.bestStreak=Math.max(p.bestStreak,p.streak)}
   else p.streak=0;
@@ -786,29 +1374,77 @@ function answerCounts(room,idx){
   });
   return counts;
 }
-/* Snapshot sent to one student. The correct answer is only included once the
-   host has revealed it, so it never sits in student page data early. */
-function snapshotForPlayer(room,player){
+/* Reveal distribution for type-the-answer: typed answers grouped by
+   their normalised form (Apple / apple / apple. count together). */
+function typedAnswerGroups(room,idx){
+  var byKey={},groups=[];
+  room.players.forEach(function(p){
+    var a=p.answers[idx];if(!a)return;
+    var num=numericValue(a.text);
+    var key=num!==null?"n:"+num:(normalizeAnswerText(a.text)||"(blank)");
+    if(!byKey[key]){
+      byKey[key]={text:a.text||"",count:0,correct:!!a.correct,names:[]};
+      groups.push(byKey[key]);
+    }
+    byKey[key].count++;byKey[key].names.push(p.name);
+  });
+  return groups.sort(function(x,y){
+    return (y.correct-x.correct)||(y.count-x.count)||x.text.localeCompare(y.text)});
+}
+/* One shared room state is published (retained) for the whole room, like
+   the manager's version: every student reads the same state and picks out
+   their own row. The correct answer is only included once the host has
+   revealed it. Late joiners get this state instantly from the broker. */
+function buildSharedState(room){
   var q=room.questions[room.idx]||null;
   var revealed=room.phase==="reveal"||room.phase==="board"||room.phase==="podium";
-  var mine=player?player.answers[room.idx]||null:null;
-  var snap={type:"state",phase:room.phase,idx:room.idx,total:room.questions.length,
+  var picks={},results=null;
+  room.players.forEach(function(p){
+    var a=p.answers[room.idx];
+    if(a)picks[p.id]=a.pick;
+  });
+  if(revealed){
+    results={};
+    room.players.forEach(function(p){
+      var a=p.answers[room.idx];
+      results[p.id]=a?{pick:a.pick,text:a.text||"",correct:a.correct,earned:a.earned}
+                     :{pick:-1,correct:false,earned:0,timeout:true};
+    });
+  }
+  return {type:"state",v:2,seq:room.seq||0,room:room.pin,pin:room.pin,
+    phase:room.phase,idx:room.idx,total:room.questions.length,
     title:room.quiz.title,subtitle:room.quiz.subtitle||"",settings:room.settings,
-    pin:room.pin,playerCount:room.players.length,connectedCount:connectedCount(room),
-    answeredCount:q?answeredCount(room,room.idx):0,serverNow:Date.now(),
-    startedAt:room.startedAt||0,deadline:room.deadline||0,
+    maxPlayers:MAX_PLAYERS,playerCount:room.players.length,
+    connectedCount:connectedCount(room),
+    answeredCount:q?answeredCount(room,room.idx):0,
+    answeredIds:Object.keys(picks),picks:picks,results:results,
+    serverNow:Date.now(),startedAt:room.startedAt||0,deadline:room.deadline||0,
+    /* Before reveal a type question carries no options, no accepted
+       answers and no typed texts — nothing to copy from the state. */
     question:q&&room.phase!=="lobby"?{text:q.text,image:q.image,type:q.type,
-      options:q.options,points:q.points,seconds:q.seconds,
-      correct:revealed?q.correct:-1}:null,
-    counts:revealed&&q?answerCounts(room,room.idx):null,
+      options:q.type==="type"?[]:q.options,points:q.points,seconds:q.seconds,
+      correct:revealed&&q.type!=="type"?q.correct:-1,
+      accepted:revealed&&q.type==="type"?q.accepted:null}:null,
+    counts:revealed&&q&&q.type!=="type"?answerCounts(room,room.idx):null,
+    typedGroups:revealed&&q&&q.type==="type"?typedAnswerGroups(room,room.idx):null,
     standings:revealed?standingsFromPlayers(room.players).map(publicPlayer):null,
-    lobbyPlayers:room.phase==="lobby"?room.players.map(publicPlayer):null,
-    you:player?{id:player.id,name:player.name,char:player.char,outfit:player.outfit,
-      score:player.score,streak:player.streak,bestStreak:player.bestStreak,
-      correct:player.correct,pick:mine?mine.pick:-1,
-      result:revealed?(mine?{correct:mine.correct,earned:mine.earned}
-        :{correct:false,earned:0,timeout:true}):null}:null};
-  return snap;
+    players:room.players.map(publicPlayer),
+    lobbyPlayers:room.phase==="lobby"?room.players.map(publicPlayer):null};
+}
+/* Student side: attach "you" (my row) to a shared state so the student
+   screens can render exactly as before. */
+function attachYou(state,playerId){
+  var me=null;
+  (state.players||[]).forEach(function(p){if(p.id===playerId)me=p});
+  if(!me){state.you=null;return state}
+  var revealed=state.phase==="reveal"||state.phase==="board"||state.phase==="podium";
+  var pick=state.picks&&state.picks[playerId]!=null?state.picks[playerId]:-1;
+  state.you={id:me.id,name:me.name,char:me.char,outfit:me.outfit,
+    score:me.score,streak:me.streak,bestStreak:me.bestStreak,
+    correct:me.correct,pick:pick,
+    result:revealed&&state.results?(state.results[playerId]||
+      {correct:false,earned:0,timeout:true}):null};
+  return state;
 }
 function csvCell(v){
   v=String(v==null?"":v);
@@ -817,14 +1453,15 @@ function csvCell(v){
 function buildResultsCsv(room){
   var list=standingsFromPlayers(room.players),total=room.questions.length;
   var head=["Rank","Name","Character","Score","Correct","Questions","Accuracy %","Best streak"];
-  room.questions.forEach(function(q,i){head.push("Q"+(i+1)+" correct","Q"+(i+1)+" points")});
+  room.questions.forEach(function(q,i){head.push("Q"+(i+1)+" answer","Q"+(i+1)+" correct","Q"+(i+1)+" points")});
   var rows=[head.map(csvCell).join(",")];
   list.forEach(function(p,i){
     var row=[i+1,p.name,charById(p.char).en,p.score,p.correct,total,
       total?Math.round(p.correct/total*100):0,p.bestStreak];
     room.questions.forEach(function(q,qi){
       var a=p.answers[qi];
-      row.push(a?(a.correct?"Yes":"No"):"No answer",a?a.earned:0);
+      row.push(a?(q.type==="type"?(a.text||""):(q.options[a.pick]||"")):"",
+        a?(a.correct?"Yes":"No"):"No answer",a?a.earned:0);
     });
     rows.push(row.map(csvCell).join(","));
   });
@@ -838,77 +1475,224 @@ function questionStats(room){
       rate:room.players.length?Math.round(right/room.players.length*100):0};
   });
 }
-/* ============ PeerJS transport (WebRTC data channels) ============ */
-var PEERJS_CDN="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
-var peerJsPromise=null;
-function ensurePeerJs(){
-  if(typeof window!=="undefined"&&window.Peer)return Promise.resolve(window.Peer);
-  if(peerJsPromise)return peerJsPromise;
-  peerJsPromise=new Promise(function(resolve,reject){
-    var s=document.createElement("script");
-    s.src=PEERJS_CDN;s.async=true;
-    s.onload=function(){window.Peer?resolve(window.Peer):reject(new Error("PeerJS missing"))};
-    s.onerror=function(){peerJsPromise=null;reject(new Error("PeerJS failed to load"))};
-    document.head.appendChild(s);
-  });
-  return peerJsPromise;
+/* ============ MQTT transport (the seamless part) ============
+   Why the old version failed: students had to open a direct WebRTC
+   connection to the host browser, which mobile data and school networks
+   often block — the QR code was fine, the connection never arrived.
+   This version uses the manager's proven approach: MQTT over secure
+   WebSocket through three public, no-account brokers at the same time
+   (HiveMQ, EMQX, Eclipse), with an embedded client (no CDN), retained
+   host state, and de-duplication by message id. Messages relay through
+   whichever broker both sides can reach, so NAT/firewalls do not matter.
+   Topics: ecamquiz/v2/<ROOMCODE>/state  (host -> students, retained)
+           ecamquiz/v2/<ROOMCODE>/inbox  (students -> host)          */
+var BROKERS=[
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://mqtt.eclipseprojects.io:443/mqtt"
+];
+var textEnc=new TextEncoder(),textDec=new TextDecoder();
+function mqttStr(str){
+  var b=textEnc.encode(str),out=new Uint8Array(2+b.length);
+  out[0]=(b.length>>8)&255;out[1]=b.length&255;out.set(b,2);return out;
 }
-function makePin(){
-  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",pin="";
-  for(var i=0;i<6;i++)pin+=chars[Math.floor(Math.random()*chars.length)];
-  return pin; /* display PIN is uppercase; the peer/room ID is always lowercase */
+function mqttPacket(typeByte,payload){
+  var lenBytes=[],n=payload.length;
+  do{var d=n%128;n=Math.floor(n/128);if(n>0)d|=0x80;lenBytes.push(d)}while(n>0);
+  var out=new Uint8Array(1+lenBytes.length+payload.length);
+  out[0]=typeByte;out.set(lenBytes,1);out.set(payload,1+lenBytes.length);
+  return out;
 }
-/* Room IDs are ALWAYS lowercase internally ("ecamquiz-5bbpnm"); the PIN is
-   only ever displayed uppercase ("5BBPNM"). Every join path — QR link, pasted
-   link, typed PIN, any letter case — normalizes through here so the student
-   always dials exactly the ID the host registered. */
-function normalizePin(raw){
-  var t=String(raw==null?"":raw).trim();
-  var m=t.match(/#join=([A-Za-z0-9_-]+)/);if(m)t=m[1];
+function concatBytes(parts){
+  var total=0;parts.forEach(function(x){total+=x.length});
+  var out=new Uint8Array(total),off=0;
+  parts.forEach(function(x){out.set(x,off);off+=x.length});
+  return out;
+}
+function MqttConn(url,clientId,pool){
+  this.url=url;this.clientId=clientId;this.pool=pool;
+  this.ws=null;this.connected=false;this.closed=false;
+  this.buf=new Uint8Array(0);this.backoff=2000;
+  this.everConnected=false;this.firstAttemptDone=false;
+  this.pingTimer=null;this.reconnectTimer=null;this.connectTimer=null;
+  this.packetId=1;
+}
+MqttConn.prototype.connect=function(){
+  if(this.closed)return;
+  var ws,self=this;
+  try{ws=new WebSocket(this.url,["mqtt"])}
+  catch(e){this.scheduleReconnect();return}
+  this.ws=ws;ws.binaryType="arraybuffer";
+  this.buf=new Uint8Array(0);
+  clearTimeout(this.connectTimer);
+  this.connectTimer=setTimeout(function(){
+    if(!self.connected){try{ws.close()}catch(e){}}
+  },9000);
+  ws.onopen=function(){
+    var vh=concatBytes([mqttStr("MQTT"),new Uint8Array([4,0x02,0,30])]);
+    self.raw(mqttPacket(0x10,concatBytes([vh,mqttStr(self.clientId)])));
+  };
+  ws.onmessage=function(ev){
+    if(ev.data instanceof ArrayBuffer)self.onData(new Uint8Array(ev.data));
+    else if(ev.data&&ev.data.arrayBuffer)
+      ev.data.arrayBuffer().then(function(ab){self.onData(new Uint8Array(ab))});
+  };
+  ws.onerror=function(){try{ws.close()}catch(e){}};
+  ws.onclose=function(){
+    var was=self.connected;
+    self.connected=false;
+    clearInterval(self.pingTimer);clearTimeout(self.connectTimer);
+    if(!self.everConnected&&!self.firstAttemptDone){
+      self.firstAttemptDone=true;self.pool.onFirstFailure();
+    }
+    if(was)self.pool.onStatusChange();
+    self.scheduleReconnect();
+  };
+};
+MqttConn.prototype.scheduleReconnect=function(){
+  if(this.closed)return;
+  var self=this;
+  clearTimeout(this.reconnectTimer);
+  this.reconnectTimer=setTimeout(function(){self.connect()},this.backoff);
+  this.backoff=Math.min(this.backoff*1.6,20000);
+};
+MqttConn.prototype.raw=function(bytes){
+  if(this.ws&&this.ws.readyState===WebSocket.OPEN){
+    try{this.ws.send(bytes)}catch(e){}
+  }
+};
+MqttConn.prototype.onData=function(chunk){
+  this.buf=concatBytes([this.buf,chunk]);
+  for(;;){
+    if(this.buf.length<2)return;
+    var mult=1,len=0,pos=1,digit;
+    do{
+      if(pos>=this.buf.length)return;
+      digit=this.buf[pos++];
+      len+=(digit&127)*mult;mult*=128;
+      if(pos>5){this.buf=new Uint8Array(0);return}
+    }while(digit&0x80);
+    if(this.buf.length<pos+len)return;
+    var type=this.buf[0]>>4,flags=this.buf[0]&0x0f;
+    var payload=this.buf.slice(pos,pos+len);
+    this.buf=this.buf.slice(pos+len);
+    this.onPacket(type,flags,payload);
+  }
+};
+MqttConn.prototype.onPacket=function(type,flags,payload){
+  var self=this;
+  if(type===2){ /* CONNACK */
+    if(payload.length>=2&&payload[1]===0){
+      this.connected=true;this.everConnected=true;this.backoff=2000;
+      clearTimeout(this.connectTimer);
+      this.pool.topics.forEach(function(t){self.subscribe(t)});
+      clearInterval(this.pingTimer);
+      this.pingTimer=setInterval(function(){
+        self.raw(new Uint8Array([0xc0,0x00]))},25000);
+      this.pool.onStatusChange();
+      this.pool.onConnReady(this);
+    }else{try{this.ws.close()}catch(e){}}
+  }else if(type===3){ /* PUBLISH */
+    if(payload.length<2)return;
+    var tlen=(payload[0]<<8)|payload[1];
+    var topic=textDec.decode(payload.slice(2,2+tlen));
+    var off=2+tlen;
+    if(((flags>>1)&3)>0)off+=2;
+    var body=textDec.decode(payload.slice(off));
+    if(body)this.pool.onMessage(topic,body);
+  }
+  /* SUBACK / PINGRESP need no handling */
+};
+MqttConn.prototype.subscribe=function(topic){
+  var id=this.packetId;this.packetId=(this.packetId%60000)+1;
+  var payload=concatBytes([new Uint8Array([(id>>8)&255,id&255]),
+    mqttStr(topic),new Uint8Array([0])]);
+  this.raw(mqttPacket(0x82,payload));
+};
+MqttConn.prototype.publish=function(topic,body,retain){
+  var payload=concatBytes([mqttStr(topic),textEnc.encode(body)]);
+  this.raw(mqttPacket(retain?0x31:0x30,payload));
+};
+MqttConn.prototype.close=function(){
+  this.closed=true;
+  clearInterval(this.pingTimer);
+  clearTimeout(this.reconnectTimer);clearTimeout(this.connectTimer);
+  if(this.ws){try{this.ws.close()}catch(e){}}
+  this.connected=false;
+};
+/* Pool: all three brokers at once. Every publish goes to every connected
+   broker; incoming copies are de-duplicated by message id (mid), so the
+   host and each student only need one shared channel to stay in sync. */
+function MqttPool(clientId,handlers){
+  this.topics=[];this.handlers=handlers;this.seen={};this.seenCount=0;
+  this.firstFailures=0;this.allFailedNotified=false;this.closed=false;
+  var self=this;
+  this.conns=BROKERS.map(function(url){
+    return new MqttConn(url,clientId+"-"+randHex(3),self)});
+}
+MqttPool.prototype.start=function(){
+  this.conns.forEach(function(c){c.connect()})};
+MqttPool.prototype.connectedCount=function(){
+  return this.conns.filter(function(c){return c.connected}).length};
+MqttPool.prototype.subscribe=function(topic){
+  if(this.topics.indexOf(topic)<0)this.topics.push(topic);
+  this.conns.forEach(function(c){if(c.connected)c.subscribe(topic)});
+};
+MqttPool.prototype.publish=function(topic,obj,retain){
+  if(this.closed)return;
+  var body=typeof obj==="string"?obj:JSON.stringify(obj);
+  this.conns.forEach(function(c){if(c.connected)c.publish(topic,body,retain)});
+};
+MqttPool.prototype.onMessage=function(topic,body){
+  var msg=null;
+  try{msg=JSON.parse(body)}catch(e){return}
+  if(msg&&msg.mid){
+    if(this.seen[msg.mid])return;
+    this.seen[msg.mid]=true;this.seenCount++;
+    if(this.seenCount>1200){this.seen={};this.seen[msg.mid]=true;this.seenCount=1}
+  }
+  this.handlers.onMessage(topic,msg);
+};
+MqttPool.prototype.onStatusChange=function(){
+  this.handlers.onStatus(this.connectedCount())};
+MqttPool.prototype.onConnReady=function(conn){this.handlers.onReady(conn)};
+MqttPool.prototype.onFirstFailure=function(){
+  this.firstFailures++;
+  if(this.firstFailures>=this.conns.length&&this.connectedCount()===0&&
+     !this.allFailedNotified){
+    this.allFailedNotified=true;
+    this.handlers.onAllFailed();
+  }
+};
+MqttPool.prototype.close=function(){
+  this.closed=true;
+  this.conns.forEach(function(c){c.close()});
+};
+/* Room code: 12 random characters shown as XXXX-XXXX-XXXX. It is the key
+   to the room topics, so it is long enough not to be guessed. */
+function makeRoomCode(){
+  var alphabet="ABCDEFGHJKMNPQRSTUVWXYZ23456789",raw="";
+  var a=new Uint8Array(12);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+  else for(var i=0;i<12;i++)a[i]=Math.floor(Math.random()*256);
+  for(var j=0;j<12;j++)raw+=alphabet[a[j]%alphabet.length];
+  return raw.replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3");
+}
+function roomRaw(code){
+  var t=String(code==null?"":code).trim();
+  var m=t.match(/[?&#]room=([A-Za-z0-9-]+)/)||t.match(/#join=([A-Za-z0-9_-]+)/);
+  if(m)t=m[1];
   t=t.replace(/^ecamquiz[-_]?/i,"").replace(/[^A-Za-z0-9]/g,"");
   return t.toUpperCase();
 }
-function roomPeerIdForPin(pin){return "ecamquiz-"+normalizePin(pin).toLowerCase()}
-function normalizeRoomId(raw){
-  var pin=normalizePin(raw);
-  return pin?roomPeerIdForPin(pin):"";
+function displayRoomCode(raw){
+  raw=roomRaw(raw);
+  return raw.length===12?raw.replace(/(.{4})(.{4})(.{4})/,"$1-$2-$3"):raw;
 }
-function displayPinFromRoomId(roomId){return normalizePin(roomId)}
-/* ICE servers: Google STUN for direct connections plus public TURN relays
-   (OpenRelay, then PeerJS's) so students on mobile data / strict NAT can
-   still reach the host through a relay when a direct path is impossible. */
-var ICE_SERVERS=[
-  {urls:"stun:stun.l.google.com:19302"},
-  {urls:"stun:stun1.l.google.com:19302"},
-  {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:"turn:0.peerjs.com:3478",username:"peerjs",credential:"peerjsp"}
-];
-function peerOptions(){
-  return {debug:0,config:{iceServers:ICE_SERVERS,iceCandidatePoolSize:10}};
-}
-function makePlayerId(){
-  return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
-}
-/* Send now if the data channel is open; otherwise queue on the connection
-   and flush in order the moment it opens, so early messages (room info,
-   join, state) are never silently dropped. */
-function sendConn(conn,msg){
-  if(!conn||conn._ecamClosed)return;
-  if(conn.open){try{conn.send(msg);return}catch(e){}}
-  if(!conn._ecamQueue)conn._ecamQueue=[];
-  if(conn._ecamQueue.length<100)conn._ecamQueue.push(msg);
-  if(!conn._ecamQueueBound&&conn.on){
-    conn._ecamQueueBound=true;
-    conn.on("open",function(){
-      var q=conn._ecamQueue||[];conn._ecamQueue=[];
-      q.forEach(function(m){try{conn.send(m)}catch(e){}});
-    });
-    conn.on("close",function(){conn._ecamQueue=[]});
-  }
-}
+function stateTopic(raw){return "ecamquiz/v2/"+roomRaw(raw)+"/state"}
+function inboxTopic(raw){return "ecamquiz/v2/"+roomRaw(raw)+"/inbox"}
+function makePlayerId(){return "p"+randHex(8)}
+function makeMid(prefix){return prefix+"-"+randHex(8)}
 function makeQrSvg(text){
   if(typeof qrcode==="undefined"||!text)return "";
   for(var tn=1;tn<=40;tn++){
@@ -924,22 +1708,27 @@ function normalizeBaseUrl(raw){
     var u=new URL(base);
     if(!/^https?:$/i.test(u.protocol)||!u.hostname)return "";
     u.hash="";
-    ["play","quiz","code","join"].forEach(function(k){u.searchParams.delete(k)});
+    ["play","quiz","code","join","room","role"].forEach(function(k){
+      u.searchParams.delete(k)});
     return u.toString().replace(/\?$/,"");
   }catch(e){return ""}
 }
-/* Uploaded pictures travel to every student over the data channel, so keep
-   them small: auto-compress anything big before the room opens. The QR code
-   itself only carries the short room link, so it always fits. */
+function studentLinkFor(base,code){
+  return base+(base.indexOf("?")>=0?"&":"?")+"room="+encodeURIComponent(code);
+}
+/* Uploaded pictures travel inside the room state, so keep them small:
+   auto-compress anything big before the room opens. The QR code itself
+   only carries the short room link, so it always fits. */
 function prepareRoomQuiz(){
   var work=normalizeQuiz(clone(quiz));
   var idxs=[];
-  work.questions.forEach(function(q,i){if(isDataImg(q.image)&&q.image.length>24000)idxs.push(i)});
+  work.questions.forEach(function(q,i){
+    if(isDataImg(q.image)&&q.image.length>20000)idxs.push(i)});
   if(!idxs.length)return Promise.resolve(work);
   var chain=Promise.resolve();
   idxs.forEach(function(i){
     chain=chain.then(function(){
-      return compressImage(work.questions[i].image,24000).then(function(r){
+      return compressImage(work.questions[i].image,20000).then(function(r){
         work.questions[i].image=r.dataUrl;
       },function(){});
     });
@@ -949,12 +1738,26 @@ function prepareRoomQuiz(){
 function stopLiveTimers(){
   if(liveHost){
     if(liveHost.timer){clearInterval(liveHost.timer);liveHost.timer=null}
-    if(liveHost.revealTimeout){clearTimeout(liveHost.revealTimeout);liveHost.revealTimeout=null}
+    if(liveHost.revealTimeout){clearTimeout(liveHost.revealTimeout);
+      liveHost.revealTimeout=null}
+    if(liveHost.heartbeat){clearInterval(liveHost.heartbeat);
+      liveHost.heartbeat=null}
+    if(liveHost.presenceTimer){clearInterval(liveHost.presenceTimer);
+      liveHost.presenceTimer=null}
   }
-  if(liveHost&&liveHost.heartbeat){clearInterval(liveHost.heartbeat);liveHost.heartbeat=null}
-  if(liveStudent&&liveStudent.timer){clearInterval(liveStudent.timer);liveStudent.timer=null}
-  if(liveStudent&&liveStudent.pingTimer){clearInterval(liveStudent.pingTimer);liveStudent.pingTimer=null}
-  if(liveStudent&&liveStudent.dialTimer){clearTimeout(liveStudent.dialTimer);liveStudent.dialTimer=null}
+  if(liveStudent){
+    if(liveStudent.timer){clearInterval(liveStudent.timer);liveStudent.timer=null}
+    if(liveStudent.joinTimer){clearInterval(liveStudent.joinTimer);
+      liveStudent.joinTimer=null}
+    if(liveStudent.answerTimer){clearInterval(liveStudent.answerTimer);
+      liveStudent.answerTimer=null}
+    if(liveStudent.pingTimer){clearInterval(liveStudent.pingTimer);
+      liveStudent.pingTimer=null}
+    if(liveStudent.staleTimer){clearInterval(liveStudent.staleTimer);
+      liveStudent.staleTimer=null}
+    if(liveStudent.notFoundTimer){clearTimeout(liveStudent.notFoundTimer);
+      liveStudent.notFoundTimer=null}
+  }
   setMusic(null);
 }
 function settingsSummary(s){
@@ -965,7 +1768,8 @@ function settingsSummary(s){
   bits.push(s.music?L("Music on","有音樂"):L("Music off","無音樂"));
   return bits.join(" · ");
 }
-/* ============ HOME (host only) ============ */
+/* ============ HOME: two choices only — host login / student join.
+   How-it-works lives inside the host studio, not on the homepage. ============ */
 function viewHome(){
   var heroLooks=[["panda",{hat:"party",eyewear:"star",scarf:"scarf",accessory:"none"}],
    ["cat",{hat:"bow",eyewear:"none",scarf:"bell",accessory:"hoops"}],
@@ -975,36 +1779,32 @@ function viewHome(){
    ["koala",{hat:"chef",eyewear:"square",scarf:"tie",accessory:"flower"}]];
   var chars=heroLooks.map(function(h){return '<span class="hc">'+charSVG(h[0],"",h[1])+"</span>"}).join("");
   return '<section class="hero"><h1>ECAM <span class="hl">Quiz</span> Game</h1>'+
-   '<p class="tag">'+P("Live host-controlled quiz: you run the room, students scan and play together in real time.","即時主持測驗：老師控制全場，學生掃碼同步一起玩。")+"</p>"+
    '<div class="hero-chars">'+chars+"</div></section>"+
-   '<div class="host-grid">'+
-    '<button class="mode-card" id="goHost"><span class="mc-ico">'+charSVG("fox")+'</span><h2>'+L("I am the host","我是老師／主持人")+"</h2><p>"+
-      P("Write questions, create a live room, show the QR code, and watch students appear in your lobby as they scan. You start each question, reveal answers, and finish with the podium and scores.","出題、建立即時房間、秀出 QR code，看著學生掃碼一個個出現在大廳。由你開始每一題、公布答案，最後頒獎並統計成績。")+
-      '</p><span class="go">'+L("Create a live quiz →","開始出題 →")+"</span></button>"+
-    '<div class="card"><h2>'+L("How it works","怎麼玩")+"</h2>"+
-     '<div class="steps" style="grid-template-columns:1fr;margin-top:10px">'+
-      '<div class="step"><b class="n">1</b><br>'+P("Host writes questions (2–4 choices or True/False, pictures by link or upload) and creates a room.","老師出題（2–4 個選項或是非題，圖片可用連結或上傳），建立房間。")+"</div>"+
-      '<div class="step"><b class="n">2</b><br>'+P("Students scan the QR code (or open the student link) on their phones — browser only, no app, no login, no account setup. They type a name, pick a character and dress it up, and pop into the host lobby live.","學生用手機掃 QR code（或點學生連結）——只要瀏覽器，不用 App、不用登入、不用設定帳號。輸入名字、選角色打扮後，會即時出現在老師的大廳裡。")+"</div>"+
-      '<div class="step"><b class="n">3</b><br>'+P("Host starts the game and controls every question, reveal and leaderboard. Final scores, podium and a CSV download are on the host screen.","老師開始遊戲並控制每一題、公布答案與排行榜。最終成績、頒獎台和 CSV 下載都在老師畫面上。")+"</div>"+
-     "</div>"+
-     '<div class="notice warn">'+P("Keep this host tab open and online for the whole game — your browser is the room hub that students connect to. Closing it ends the room.","整個遊戲期間請保持這個主持分頁開啟並連網——你的瀏覽器就是學生連線的房間中心，關掉它房間就結束。")+"</div>"+
-    "</div></div>"+
-   '<div class="card" style="margin-top:16px;text-align:center"><h2>'+L("Student? Join with the Game PIN","學生嗎？用遊戲 PIN 加入")+"</h2>"+
-    '<p class="muted small">'+P("Scanned the QR code? You're already on your way. Otherwise type the PIN from the big screen — letter case doesn't matter.","掃了 QR code 就不用了。沒掃到的話，輸入大螢幕上的 PIN 即可，大小寫都可以。")+"</p>"+
-    '<div class="pin-join-row"><input type="text" id="homePinInput" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PIN" aria-label="Game PIN">'+
-    '<button class="btn accent" id="homePinJoin">'+L("Join","加入")+"</button></div></div>";
+   '<div class="home-grid">'+
+    '<button class="home-card" id="goHost"><span class="mc-ico">'+charSVG("fox")+'</span><h2>'+
+      (hostAuthed?L("Host studio","老師出題區"):L("Host login","老師登入"))+"</h2><p>"+
+      P("Create a room, show the QR code, and run the quiz.","建立房間、秀出 QR code，主持整場測驗。")+
+      '</p><span class="go">'+(hostAuthed?L("Open host studio →","進入出題區 →"):L("Log in →","登入 →"))+"</span></button>"+
+    '<div class="home-card"><span class="mc-ico">'+charSVG("owl")+'</span><h2>'+
+      L("Student join","學生加入")+"</h2><p>"+
+      P("Scan the QR code, or type the room code from the big screen.","掃 QR code，或輸入大螢幕上的房間代碼。")+"</p>"+
+      '<div class="pin-join-row"><input type="text" id="homePinInput" class="room-code-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" aria-label="'+L("Room code","房間代碼")+'">'+
+      '<button class="btn accent" id="homePinJoin">'+L("Join","加入")+"</button></div></div>"+
+   "</div>";
 }
 function bindHome(){
-  $("#goHost").addEventListener("click",function(){ensureAudio();screen="editor";render()});
+  $("#goHost").addEventListener("click",goHostStudio);
   var pinInput=$("#homePinInput"),pinJoin=$("#homePinJoin");
-  function joinByPin(){
-    var roomId=normalizeRoomId(pinInput?pinInput.value:"");
-    if(!roomId){toast(L("Type the Game PIN first!","先輸入遊戲 PIN 喔！"));return}
-    ensureAudio();startStudentSession(roomId);
+  function joinByCode(){
+    var raw=roomRaw(pinInput?pinInput.value:"");
+    if(raw.length!==12){
+      toast(L("Type the full 12-character room code from the big screen.",
+              "請輸入大螢幕上完整的 12 碼房間代碼。"));return}
+    ensureAudio();startStudentSession(raw);
   }
-  if(pinJoin)pinJoin.addEventListener("click",joinByPin);
+  if(pinJoin)pinJoin.addEventListener("click",joinByCode);
   if(pinInput)pinInput.addEventListener("keydown",function(e){
-    if(e.key==="Enter")joinByPin()});
+    if(e.key==="Enter")joinByCode()});
 }
 /* ============ EDITOR ============ */
 function toggleRow(id,on,en,zh,descEn,descZh){
@@ -1014,21 +1814,52 @@ function viewEditor(){
   var s=quiz.settings,q=quiz.questions[editIdx]||quiz.questions[0];
   var qlist=quiz.questions.map(function(x,i){
     return '<button class="qitem'+(i===editIdx?" on":"")+'" data-qidx="'+i+'"><span class="qn">'+(i+1)+'</span><span class="qt">'+
-      esc(x.text||L("(empty question)","（空白題目）"))+'</span><span class="small muted">'+(x.type==="tf"?"T/F":x.options.length+L(" choices"," 選項"))+"</span></button>";
+      esc(x.text||L("(empty question)","（空白題目）"))+'</span><span class="small muted">'+(x.type==="tf"?"T/F":x.type==="type"?L("✍️ Type","✍️ 打字"):x.options.length+L(" choices"," 選項"))+"</span></button>";
   }).join("");
   var upPics=quiz.questions.filter(function(x){return isDataImg(x.image)});
   var upBytes=upPics.reduce(function(sum,x){return sum+dataImgBytes(x.image)},0);
   var sizeNote=upPics.length?'<div class="notice info">'+
-    P("Quiz size: "+upPics.length+" uploaded picture(s), about "+fmtSize(upBytes)+" total. They are auto-compressed and sent to students when the room opens; the QR code only carries the short room link, so it always fits.",
-      "題組大小："+upPics.length+" 張上傳圖片，共約 "+fmtSize(upBytes)+"。開房時會自動壓縮並傳給學生；QR code 只放短短的房間連結，一定放得下。")+"</div>":"";
+    P("Quiz size: "+upPics.length+" uploaded picture(s), about "+fmtSize(upBytes)+" total. They are auto-compressed and sent to students when the room opens; the QR code only carries the short room link, so it always fits. Picture links are lighter if you use many pictures.",
+      "題組大小："+upPics.length+" 張上傳圖片，共約 "+fmtSize(upBytes)+"。開房時會自動壓縮並傳給學生；QR code 只放短短的房間連結，一定放得下。圖片很多時，用圖片連結會更輕。")+"</div>":"";
   var opts=q.options.map(function(o,i){
     return '<div class="opt-row"><span class="shape" style="background:var(--'+["a","b","c","d"][i]+');color:'+(i===2?"#3d2700":"#fff")+'">'+SHAPES[i]+'</span>'+
       '<input type="text" data-opt="'+i+'" value="'+esc(o)+'" placeholder="'+L("Option ","選項 ")+(i+1)+'" aria-label="'+L("Option ","選項 ")+(i+1)+'">'+
       '<label class="correct"><input type="radio" name="correct" data-correct="'+i+'"'+(q.correct===i?" checked":"")+">"+L("Correct","正解")+"</label></div>";
   }).join("");
+  var edited=quizEdited();
+  var packCards=QUESTION_PACKS.map(function(p){
+    var on=currentPackId===p.id;
+    return '<button class="pack-btn'+(on?" on":"")+'" data-pack="'+p.id+'" aria-pressed="'+(on?"true":"false")+'">'+
+      '<span class="pack-badge">'+esc(p.badge)+"</span><b>"+esc(L(p.nameEn,p.nameZh))+"</b>"+
+      '<span class="pack-desc">'+esc(L(p.descEn,p.descZh))+"</span>"+
+      '<span class="pack-count">'+p.questions.length+" "+L("questions","題")+
+      (on?(edited?L(" · edited"," · 已編輯"):L(" · loaded"," · 已載入")):"")+"</span></button>";
+  }).join("");
+  var packConfirm=pendingPackId?'<div class="notice warn" id="packConfirm"><b>'+
+    P("Replace your current questions?","要取代目前的題目嗎？")+"</b><br>"+
+    P("You've edited the current quiz. Loading “"+packById(pendingPackId).nameEn+"” will replace its title and questions (your game settings stay). Download the quiz file first if you want to keep your edits.",
+      "你已經編輯過目前的題組。載入「"+packById(pendingPackId).nameZh+"」會取代題組名稱和題目（遊戲設定不變）。想保留編輯內容，請先下載題組檔。")+
+    '<div class="btnrow"><button class="btn danger" id="packConfirmYes">'+
+      L("Yes, replace with "+packById(pendingPackId).nameEn,"是，換成"+packById(pendingPackId).nameZh)+"</button>"+
+    '<button class="btn ghost" id="packConfirmNo">'+L("Keep my questions","保留我的題目")+"</button></div></div>":"";
   return '<button class="backlink" id="backHome">← '+L("Home","回首頁")+"</button>"+
+  '<div class="auth-bar"><span class="who">👩‍🏫 '+esc(hostUser)+"</span>"+
+   '<button class="btn ghost" id="changeLogin">'+L("Change login","更改登入")+"</button>"+
+   '<button class="btn ghost" id="editorLogout">'+L("Log out","登出")+"</button></div>"+
   '<div class="section-head"><h2>'+L("Host studio","老師出題區")+'</h2><p class="muted">'+
-    P("Write your questions, choose the rules, then create a live room and show the QR code.","寫好題目、選好規則，再建立即時房間並秀出 QR code。")+"</p></div>"+
+    P("Pick a ready-made pack or write your own questions, choose the rules, then create a live room and show the QR code.","選一組現成題包或自己出題，選好規則，再建立即時房間並秀出 QR code。")+"</p></div>"+
+  '<details class="card howit"><summary>'+L("How it works","怎麼玩")+
+    '<span class="hint">'+L("tap to open","點開看")+"</span></summary>"+
+     '<div class="steps">'+
+      '<div class="step"><b class="n">1</b><br>'+P("Pick a question pack or write your own questions (2–4 choices, True/False, or type-the-answer; pictures by link or upload), choose the rules, and create a room.","選一組題包或自己出題（2–4 個選項、是非題或打字作答；圖片可用連結或上傳），選好規則，建立房間。")+"</div>"+
+      '<div class="step"><b class="n">2</b><br>'+P("Students scan the QR code (or open the student link) on their phones — browser only, no app, no login, no account setup. They type a name, pick a character and dress it up, and pop into your lobby live.","學生用手機掃 QR code（或點學生連結）——只要瀏覽器，不用 App、不用登入、不用設定帳號。輸入名字、選角色打扮後，會即時出現在你的大廳裡。")+"</div>"+
+      '<div class="step"><b class="n">3</b><br>'+P("You start the game and control every question, reveal and leaderboard. Final scores, podium and a CSV download are on this host screen.","由你開始遊戲並控制每一題、公布答案與排行榜。最終成績、頒獎台和 CSV 下載都在這個主持畫面上。")+"</div>"+
+     "</div>"+
+     '<div class="notice warn">'+P("Keep this host tab open and online for the whole game — it sends the questions and scores to student phones through a relay, so mobile data and school Wi-Fi both work. Closing it ends the room.","整個遊戲期間請保持這個主持分頁開啟並連網——它會透過中繼把題目和分數送到學生手機，行動網路和學校 Wi-Fi 都能用。關掉它房間就結束。")+"</div>"+
+  "</details>"+
+  '<div class="card" style="margin-top:14px"><h2>'+L("Question packs","題包")+'</h2><p class="muted">'+
+    P("Ready to play — 10 questions each. Loading a pack replaces the current questions; you can still edit every question afterwards.","現成可玩，每包 10 題。載入題包會取代目前題目，之後每一題都還可以編輯。")+"</p>"+
+    '<div class="pack-grid">'+packCards+"</div>"+packConfirm+"</div>"+
   '<div class="card" style="margin-top:14px"><h2>'+L("Quiz info","題組資訊")+"</h2>"+
     '<label class="f" for="qTitle">'+L("Quiz title","題組名稱")+'</label><input type="text" id="qTitle" value="'+esc(quiz.title)+'">'+
     '<label class="f" for="qSub">'+L("Subtitle (optional)","副標題（可留空）")+'</label><input type="text" id="qSub" value="'+esc(quiz.subtitle)+'">'+
@@ -1053,7 +1884,8 @@ function viewEditor(){
     '<label class="f" for="qText">'+L("Question text","題目內容")+'</label><textarea id="qText" rows="3" placeholder="'+L("e.g. What does “brave” mean?","例：What does “brave” mean?")+'">'+esc(q.text)+"</textarea>"+
     '<div class="grid2"><div><label class="f" for="qType">'+L("Type","題型")+'</label><select id="qType">'+
       '<option value="mc"'+(q.type==="mc"?" selected":"")+">"+L("Multiple choice (2–4)","選擇題（2–4 選項）")+"</option>"+
-      '<option value="tf"'+(q.type==="tf"?" selected":"")+">"+L("True / False","是非題")+"</option></select></div>"+
+      '<option value="tf"'+(q.type==="tf"?" selected":"")+">"+L("True / False","是非題")+"</option>"+
+      '<option value="type"'+(q.type==="type"?" selected":"")+">"+L("✍️ Type the answer","✍️ 打字作答")+"</option></select></div>"+
     '<div><label class="f" for="qPoints">'+L("Points","分數")+'</label><select id="qPoints">'+
       [0,500,1000,2000].map(function(n){return '<option value="'+n+'"'+(q.points===n?" selected":"")+">"+(n===0?L("No points","不計分"):n)+"</option>"}).join("")+"</select></div></div>"+
     '<label class="f" for="qImgUrl">'+L("Picture (optional) — paste an image link","圖片（可選）— 貼上圖片連結")+'</label><input type="url" id="qImgUrl" placeholder="https://…" value="'+esc(q.image&&q.image.indexOf("data:")!==0?q.image:"")+'">'+
@@ -1066,25 +1898,34 @@ function viewEditor(){
            "上傳圖片 · 約 "+fmtSize(dataImgBytes(q.image))+" · 傳給學生前會自動壓縮。")
         :P("Picture link · students load it directly.","圖片連結 · 學生直接載入。"))+"</p>"+
       '<div class="btnrow" style="justify-content:center"><button class="btn ghost" id="removePic">✕ '+L("Remove picture","移除圖片")+"</button></div></div>":"")+
-    "<h3>"+L("Answers — tick the correct one","答案 — 勾選正解")+"</h3>"+opts+
-    (q.type==="mc"?'<div class="btnrow">'+(q.options.length<4?'<button class="btn ghost" id="addOpt">＋ '+L("Add option","加選項")+"</button>":"")+
-      (q.options.length>2?'<button class="btn ghost" id="delOpt">− '+L("Remove last option","刪最後選項")+"</button>":"")+"</div>":"")+
+    (q.type==="type"
+      ?"<h3>"+L("Accepted answers","可接受答案")+"</h3>"+
+       '<p class="small muted">'+P("One answer per line — add every spelling you will accept, e.g. colour and color on separate lines, or 56 and fifty-six. Checking ignores capitals, extra spaces, apostrophes, hyphens and ending punctuation, and numbers match by value (56 = 56.0). Students see none of this until the reveal.",
+         "一行一個答案——把可接受的拼法都寫上，例如 colour 和 color 各一行，或 56 和 fifty-six。檢查時不分大小寫，忽略多餘空格、撇號、連字號和句尾標點，數字以數值比對（56 = 56.0）。公布答案前學生看不到這些。")+"</p>"+
+       '<label class="f" for="qAccepted">'+L("Accepted answers (one per line)","可接受答案（一行一個）")+'</label>'+
+       '<textarea id="qAccepted" rows="4" placeholder="'+L("apple\napples","apple\napples")+'">'+esc((q.accepted||[]).join("\n"))+"</textarea>"+
+       '<div style="margin-top:12px">'+toggleRow("qClose",q.closeSpelling!==false,
+         "Accept close spelling","接受接近拼字",
+         "One-letter typo counts for answers of 5+ letters (applw → apple), so phone typing stays fair. Turn off for spelling tests. Numbers always need the exact value.",
+         "5 個字母以上的答案，錯一個字母也算對（applw → apple），手機打字比較公平。拼字測驗可關閉。數字永遠要數值正確。")+"</div>"
+      :"<h3>"+L("Answers — tick the correct one","答案 — 勾選正解")+"</h3>"+opts+
+       (q.type==="mc"?'<div class="btnrow">'+(q.options.length<4?'<button class="btn ghost" id="addOpt">＋ '+L("Add option","加選項")+"</button>":"")+
+         (q.options.length>2?'<button class="btn ghost" id="delOpt">− '+L("Remove last option","刪最後選項")+"</button>":"")+"</div>":""))+
   "</div></div>"+
   '<div id="editorErrors"></div>'+
   '<div class="card" style="margin-top:16px"><h2>'+L("Create live room","建立即時房間")+'</h2><p class="muted">'+
-    P("Your browser becomes the room hub. Students scan the QR code and connect straight to you — no account, no setup, nothing to configure. Keep this tab open and online until the game ends.","你的瀏覽器就是房間中心。學生掃 QR code 直接連到你——不用帳號、不用設定。遊戲結束前請保持這個分頁開啟並連網。")+"</p>"+sizeNote+
+    P("Students scan the QR code and join in their phone browser — no app, no login, nothing to configure. Their phones reach this room through a relay, so mobile data and school Wi-Fi both work. Up to 100 students can join (50 or fewer is recommended for the smoothest class). Keep this tab open and online until the game ends.","學生掃 QR code 就能在手機瀏覽器加入——不用 App、不用登入、不用設定。手機透過中繼連到房間，行動網路和學校 Wi-Fi 都能用。最多 100 位學生可加入（建議 50 位以內最順暢）。遊戲結束前請保持這個分頁開啟並連網。")+"</p>"+sizeNote+
     '<label class="f" for="hostedBaseUrl">'+L("Hosted page link — where students open this game (e.g. your GitHub Pages address)","已上傳的頁面連結 — 學生開啟遊戲的地方（例如你的 GitHub Pages 網址）")+'</label>'+
     '<input type="url" id="hostedBaseUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-name.github.io/ecam-quiz/" value="'+esc(hostedBaseUrl||"")+'">'+
     '<p class="small muted" style="margin-top:6px">'+
-      P("Paste the address where this file lives online (your GitHub Pages link) once — it is remembered on this device. The QR code and student link are built from it, so students land on this game in their browser.","貼上這個檔案在網路上的網址（你的 GitHub Pages 連結）一次即可，這台裝置會記住。QR code 和學生連結會用它產生，學生掃碼後直接在瀏覽器進入遊戲。")+"</p>"+
+      P("On GitHub Pages this fills in by itself. Otherwise paste the address where this file lives online once — it is remembered on this device. The QR code and student link are built from it, so students land on this game in their browser.","在 GitHub Pages 上會自動填好。其他情況請貼上這個檔案在網路上的網址一次即可，這台裝置會記住。QR code 和學生連結會用它產生，學生掃碼後直接在瀏覽器進入遊戲。")+"</p>"+
     (roomError?'<div class="notice err">'+esc(roomError)+"</div>":"")+
     '<div class="btnrow"><button class="btn pink big" id="createRoom"'+(roomCreating?" disabled":"")+">"+
       (roomCreating?L("Creating room…","正在建立房間…"):L("▶ Create room & QR code","▶ 建立房間與 QR code"))+"</button></div>"+
     "<h3>"+L("Save & reuse","儲存與重用")+"</h3><p class='muted small'>"+
     P("Download the quiz file to keep it, then import it next time to edit and reuse.","下載題組檔案保存，下次匯入即可編輯重用。")+"</p>"+
     '<div class="btnrow"><button class="btn ghost" id="exportQuiz">⬇ '+L("Download quiz file","下載題組檔")+"</button>"+
-    '<button class="btn ghost" id="newQuiz">'+L("New blank quiz","新增空白題組")+"</button>"+
-    '<button class="btn ghost" id="loadSample">'+L("Load sample quiz","載入範例題")+"</button></div>"+
+    '<button class="btn ghost" id="newQuiz">'+L("New blank quiz","新增空白題組")+"</button></div>"+
     '<label class="f" for="importFile">'+L("Import a quiz file","匯入題組檔")+'</label><input type="file" id="importFile" accept=".json,application/json">'+
   "</div>";
 }
@@ -1096,6 +1937,24 @@ function showEditorErrors(errs){
 function bindEditor(){
   var s=quiz.settings,q=quiz.questions[editIdx];
   $("#backHome").addEventListener("click",function(){screen="home";render()});
+  $$("[data-pack]").forEach(function(b){b.addEventListener("click",function(){
+    var id=b.getAttribute("data-pack");
+    if(id===currentPackId&&!quizEdited()){
+      toast(L(packById(id).nameEn+" is already loaded.","「"+packById(id).nameZh+"」已經載入了。"));return}
+    if(quizEdited()){
+      pendingPackId=id;render();
+      var c=$("#packConfirm");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});
+      return}
+    loadQuestionPack(id);
+  })});
+  var packYes=$("#packConfirmYes"),packNo=$("#packConfirmNo");
+  if(packYes)packYes.addEventListener("click",function(){loadQuestionPack(pendingPackId)});
+  if(packNo)packNo.addEventListener("click",function(){pendingPackId=null;render()});
+  var changeBtn=$("#changeLogin");
+  if(changeBtn)changeBtn.addEventListener("click",function(){
+    authMode="change";authError="";authNotice="";screen="login";render()});
+  var logoutBtn2=$("#editorLogout");
+  if(logoutBtn2)logoutBtn2.addEventListener("click",hostLogout);
   $("#qTitle").addEventListener("input",function(e){quiz.title=e.target.value});
   $("#qSub").addEventListener("input",function(e){quiz.subtitle=e.target.value});
   [["setTimer","timerOn"],["setSpeed","speedPoints"],["setBoard","leaderboard"],["setMusic","music"],["setShuffleQ","shuffleQ"],["setShuffleA","shuffleA"]]
@@ -1103,7 +1962,7 @@ function bindEditor(){
   $("#setSeconds").addEventListener("change",function(e){s.seconds=parseInt(e.target.value,10)});
   $$("[data-qidx]").forEach(function(b){b.addEventListener("click",function(){editIdx=parseInt(b.getAttribute("data-qidx"),10);render()})});
   $("#addQ").addEventListener("click",function(){
-    quiz.questions.push({text:"",image:"",type:"mc",options:["","","",""],correct:0,points:1000,seconds:0});
+    quiz.questions.push({text:"",image:"",type:"mc",options:["","","",""],correct:0,accepted:[""],closeSpelling:true,points:1000,seconds:0});
     editIdx=quiz.questions.length-1;render()});
   $("#dupQ").addEventListener("click",function(){quiz.questions.splice(editIdx+1,0,clone(q));editIdx++;render()});
   $("#delQ").addEventListener("click",function(){
@@ -1114,8 +1973,15 @@ function bindEditor(){
   $("#qText").addEventListener("input",function(e){q.text=e.target.value});
   $("#qType").addEventListener("change",function(e){
     q.type=e.target.value;
-    if(q.type==="tf"){q.options=["True 是真的","False 是假的"];q.correct=Math.min(q.correct,1)}
-    else if(q.options.length<4){while(q.options.length<4)q.options.push("")}
+    if(q.type==="tf"){q.options=["True","False"];q.correct=Math.min(q.correct,1)}
+    else if(q.type==="type"){
+      if(!cleanAccepted(q.accepted).length)q.accepted=[q.options[q.correct]||""];
+      if(q.closeSpelling===undefined)q.closeSpelling=true;
+    }else{
+      while(q.options.length<4)q.options.push("");
+      if(!q.options.some(function(o){return o.trim()})&&cleanAccepted(q.accepted).length)
+        q.options[0]=cleanAccepted(q.accepted)[0];
+    }
     render()});
   $("#qPoints").addEventListener("change",function(e){q.points=parseInt(e.target.value,10)});
   var removePic=$("#removePic");if(removePic)removePic.addEventListener("click",function(){q.image="";render()});
@@ -1136,6 +2002,10 @@ function bindEditor(){
               "讀不到這張圖片，請換 JPG／PNG，或改用圖片連結。"));
     });
   });
+  var qAccepted=$("#qAccepted");
+  if(qAccepted)qAccepted.addEventListener("input",function(e){q.accepted=e.target.value.split("\n")});
+  var qClose=$("#qClose");
+  if(qClose)qClose.addEventListener("change",function(e){q.closeSpelling=e.target.checked});
   $$("[data-opt]").forEach(function(inp){inp.addEventListener("input",function(){q.options[parseInt(inp.getAttribute("data-opt"),10)]=inp.value})});
   $$("[data-correct]").forEach(function(r){r.addEventListener("change",function(){q.correct=parseInt(r.getAttribute("data-correct"),10)})});
   var addOpt=$("#addOpt"),delOpt=$("#delOpt");
@@ -1157,13 +2027,15 @@ function bindEditor(){
     toast(L("Quiz file downloaded — keep it for next time!","題組檔已下載，下次可匯入重用！"))});
   $("#newQuiz").addEventListener("click",function(){
     quiz={title:"ECAM Quiz",subtitle:"",settings:defaultSettings(),
-      questions:[{text:"",image:"",type:"mc",options:["","","",""],correct:0,points:1000,seconds:0}]};
+      questions:[{text:"",image:"",type:"mc",options:["","","",""],correct:0,accepted:[""],closeSpelling:true,points:1000,seconds:0}]};
+    currentPackId=null;pendingPackId=null;loadedContentSnapshot=quizContentSnapshot();
     editIdx=0;render()});
-  $("#loadSample").addEventListener("click",function(){quiz=sampleQuiz();editIdx=0;render()});
   $("#importFile").addEventListener("change",function(e){
     var f=e.target.files[0];if(!f)return;
     var r=new FileReader();r.onload=function(){
-      try{quiz=normalizeQuiz(JSON.parse(String(r.result)));editIdx=0;render();toast(L("Quiz imported!","題組匯入成功！"))}
+      try{quiz=normalizeQuiz(JSON.parse(String(r.result)));
+        currentPackId=null;pendingPackId=null;loadedContentSnapshot=quizContentSnapshot();
+        editIdx=0;render();toast(L("Quiz imported!","題組匯入成功！"))}
       catch(err){toast(L("That file is not a valid quiz.","這個檔案不是有效的題組。"))}};
     r.readAsText(f)});
 }
@@ -1171,9 +2043,7 @@ function bindEditor(){
 function createLiveRoom(base){
   roomCreating=true;render();
   prepareRoomQuiz().then(function(snapshot){
-    return ensurePeerJs().then(function(Peer){
-      return openHostPeer(Peer,snapshot,base,0);
-    });
+    openHostRoom(snapshot,base);
   }).catch(function(err){
     roomCreating=false;
     roomError=L("Could not create the room — check your internet connection and try again. ("+(err&&err.message?err.message:err)+")",
@@ -1181,184 +2051,162 @@ function createLiveRoom(base){
     if(screen==="editor")render();
   });
 }
-function openHostPeer(Peer,snapshot,base,attempt){
-  return new Promise(function(resolve,reject){
-    var pin=makePin();                 /* display only, uppercase */
-    var peerId=roomPeerIdForPin(pin);  /* registered ID, always lowercase */
-    var peer;
-    try{peer=new Peer(peerId,peerOptions())}catch(e){reject(e);return}
-    var settled=false;
-    /* The QR code / student link are only created after the signaling
-       server confirms this exact room ID is registered ("open"), so a
-       student can never scan a code for a room that does not exist yet. */
-    var openTimeout=setTimeout(function(){
-      if(settled)return;settled=true;
-      try{peer.destroy()}catch(e){}
-      reject(new Error("signaling timeout — the connection service did not answer"));
-    },25000);
-    peer.on("open",function(id){
-      clearTimeout(openTimeout);
-      if(settled){
-        /* Signaling reconnected — same room, keep every player. */
-        if(liveHost&&liveHost.peer===peer){
-          liveHost.signaling="online";
-          if(screen==="hostLobby")render();
-          toast(L("Host connection is back — room is online again.","主持連線恢復，房間重新上線。"));
-        }
-        return;
-      }
-      settled=true;
-      var link=base+"#join="+peerId;
-      liveHost={peer:peer,pin:pin,peerId:peerId,registeredId:id,baseUrl:base,
-        link:link,qrSvg:makeQrSvg(link),signaling:"online",
-        quiz:snapshot,settings:snapshot.settings,
-        questions:prepareSessionQuestions(snapshot),
-        phase:"lobby",idx:0,startedAt:0,deadline:0,players:[],
-        conns:{},connPlayer:{},kickedIds:{},timer:null,revealTimeout:null,
-        heartbeat:null,celebrated:false,ended:false};
-      /* Keepalive: a tiny ping every 20s holds NAT/TURN mappings open. */
-      liveHost.heartbeat=setInterval(function(){
-        if(!liveHost||liveHost.ended)return;
-        Object.keys(liveHost.conns).forEach(function(k){
-          var c=liveHost.conns[k];
-          if(c&&c.open)sendConn(c,{type:"ping",serverNow:Date.now()});
-        });
-      },20000);
-      roomCreating=false;roomError="";
-      screen="hostLobby";render();
-      toast(L("Room created — show the QR code!","房間建立好了，秀出 QR code 吧！"));
-      resolve(liveHost);
-    });
-    peer.on("connection",function(conn){setupHostConn(conn)});
-    peer.on("disconnected",function(){
-      /* Signaling dropped; existing student connections keep working.
-         Reconnect so new students can still join. */
-      if(liveHost&&liveHost.peer===peer){
-        liveHost.signaling="reconnecting";
-        if(screen==="hostLobby")render();
-      }
-      try{peer.reconnect()}catch(e){}
-      if(liveHost&&liveHost.peer===peer)toast(L("Host connection hiccup — reconnecting…","主持連線中斷，正在重新連線…"));
-    });
-    peer.on("error",function(err){
-      if(!settled&&err&&err.type==="unavailable-id"&&attempt<6){
-        clearTimeout(openTimeout);
-        try{peer.destroy()}catch(e){}
-        openHostPeer(Peer,snapshot,base,attempt+1).then(resolve,reject);
-        return;
-      }
-      if(!settled){settled=true;clearTimeout(openTimeout);reject(err||new Error("Peer error"));return}
-      if(err&&err.type!=="peer-unavailable")
-        toast(L("Connection warning: ","連線提醒：")+((err&&err.type)||""));
-    });
-  });
-}
-function setupHostConn(conn){
-  if(liveHost)liveHost.conns[conn.peer]=conn;
-  conn.on("open",function(){
+function openHostRoom(snapshot,base){
+  var code=makeRoomCode();
+  var link=studentLinkFor(base,code);
+  liveHost={pool:null,pin:code,roomCode:code,baseUrl:base,
+    link:link,qrSvg:makeQrSvg(link),brokers:0,syncError:false,
+    quiz:snapshot,settings:snapshot.settings,
+    questions:prepareSessionQuestions(snapshot),
+    phase:"lobby",idx:0,startedAt:0,deadline:0,players:[],seq:1,
+    kickedIds:{},timer:null,revealTimeout:null,heartbeat:null,
+    presenceTimer:null,celebrated:false,ended:false,lastFullToastAt:0};
+  connectHostPool();
+  /* Heartbeat: re-publish the retained state so late joiners and any
+     broker that missed an update always hold the current room. */
+  liveHost.heartbeat=setInterval(function(){
+    if(liveHost&&!liveHost.ended)publishHostState();
+  },10000);
+  /* Presence: students ping every few seconds; mark silent ones offline. */
+  liveHost.presenceTimer=setInterval(function(){
     if(!liveHost||liveHost.ended)return;
-    liveHost.conns[conn.peer]=conn;
-    /* Greet immediately (queued/flushed by sendConn if needed) so the
-       student sees the room even if their "hello" races this. */
-    sendConn(conn,hostRoomInfo());
-  });
-  conn.on("data",function(msg){handleHostData(conn,msg)});
-  function gone(){
-    conn._ecamClosed=true;conn._ecamQueue=[];
-    if(!liveHost)return;
-    var pid=liveHost.connPlayer[conn.peer];
-    /* Only clear the mapping if it still points at THIS connection —
-       a reconnected student reuses the same peer ID. */
-    if(liveHost.conns[conn.peer]===conn){
-      delete liveHost.conns[conn.peer];delete liveHost.connPlayer[conn.peer];
-    }
-    if(pid){
-      var p=findPlayer(liveHost,pid);
-      var stillConnected=Object.keys(liveHost.connPlayer).some(function(k){
-        return liveHost.connPlayer[k]===pid});
-      if(p&&!stillConnected&&p.connected){
-        p.connected=false;
-        broadcastCounts();
-        if(screen==="hostLobby")render();
-        else updateHostAnswerUI();
+    var now=Date.now(),changed=false;
+    liveHost.players.forEach(function(pl){
+      if(pl.connected&&now-(pl.lastSeen||0)>18000){
+        pl.connected=false;changed=true;
       }
+    });
+    if(changed){
+      broadcastCounts();
+      if(screen==="hostLobby")render();else updateHostAnswerUI();
     }
-  }
-  conn.on("close",gone);
-  conn.on("error",gone);
+  },5000);
+  roomCreating=false;roomError="";
+  screen="hostLobby";render();
+  toast(L("Room created — show the QR code!","房間建立好了，秀出 QR code 吧！"));
 }
-function hostRoomInfo(){
-  return {type:"roomInfo",title:liveHost.quiz.title,subtitle:liveHost.quiz.subtitle||"",
-    settings:liveHost.settings,pin:liveHost.pin,phase:liveHost.phase,
-    total:liveHost.questions.length,playerCount:liveHost.players.length};
+function connectHostPool(){
+  var room=liveHost;
+  if(room.pool)room.pool.close();
+  room.pool=new MqttPool("ecam-h-"+randHex(4),{
+    onMessage:function(topic,msg){handleHostInbox(msg)},
+    onStatus:function(count){
+      if(liveHost!==room||room.ended)return;
+      var was=room.brokers;room.brokers=count;
+      setConnStatus(true,count,BROKERS.length);
+      if(count>0&&room.syncError){
+        room.syncError=false;
+        if(screen==="hostLobby")render();
+      }else if(count===0&&was>0&&screen==="hostLobby")render();
+    },
+    onReady:function(){
+      if(liveHost!==room||room.ended)return;
+      publishHostState(); /* refresh retained state on the new channel */
+    },
+    onAllFailed:function(){
+      if(liveHost!==room||room.ended)return;
+      room.syncError=true;
+      if(screen==="hostLobby")render();
+      toast(L("Sync service unreachable — check the internet connection. It keeps retrying by itself.",
+              "同步服務連不上，請檢查網路連線。系統會自動重試。"));
+    }
+  });
+  room.pool.subscribe(inboxTopic(room.roomCode));
+  room.pool.start();
+  setConnStatus(true,0,BROKERS.length);
 }
-function handleHostData(conn,msg){
+function publishHostState(){
+  if(!liveHost||liveHost.ended||!liveHost.pool)return;
+  var state=buildSharedState(liveHost);
+  state.mid=makeMid("state");
+  liveHost.pool.publish(stateTopic(liveHost.roomCode),state,true);
+}
+function publishTargeted(msg){
+  if(!liveHost||!liveHost.pool)return;
+  msg.mid=makeMid(msg.type||"msg");
+  liveHost.pool.publish(stateTopic(liveHost.roomCode),msg,false);
+}
+/* Meaningful change (phase / players / scores): bump seq so students
+   re-render, then publish the retained state. */
+function broadcastState(){
+  if(!liveHost)return;
+  liveHost.seq=(liveHost.seq||0)+1;
+  publishHostState();
+}
+function broadcastCounts(){
+  if(!liveHost||!liveHost.pool)return;
+  publishTargeted({type:"counts",idx:liveHost.idx,phase:liveHost.phase,
+    answeredCount:answeredCount(liveHost,liveHost.idx),
+    connectedCount:connectedCount(liveHost),
+    playerCount:liveHost.players.length,serverNow:Date.now()});
+  /* Keep the retained copy fresh too (same seq: no student re-render),
+     so a refreshing student sees current counts and their own pick. */
+  publishHostState();
+}
+function handleHostInbox(msg){
   if(!liveHost||liveHost.ended||!msg||typeof msg!=="object")return;
-  if(msg.type==="hello"){sendConn(conn,hostRoomInfo());return}
-  if(msg.type==="join"){
-    var info={id:String(msg.playerId||makePlayerId()),
+  if(msg.type==="join"&&msg.playerId){
+    var info={id:String(msg.playerId),
       name:String(msg.name||"").trim().slice(0,20),
       char:charById(msg.char).id,
       outfit:msg.outfit&&typeof msg.outfit==="object"?msg.outfit:defaultOutfit()};
-    if(!info.name){sendConn(conn,{type:"error",message:L("Type your name first!","先輸入你的名字喔！")});return}
+    if(!info.name){
+      publishTargeted({type:"rejected",playerId:info.id,reason:"name",
+        message:L("Type your name first!","先輸入你的名字喔！")});
+      return;
+    }
+    if(liveHost.kickedIds[info.id]){
+      publishTargeted({type:"kicked",playerId:info.id});return;
+    }
+    if(!isReclaimable(liveHost,info)&&liveHost.players.length>=MAX_PLAYERS){
+      publishTargeted({type:"rejected",playerId:info.id,reason:"full",
+        message:L("This room is full ("+MAX_PLAYERS+" students max). Please tell your teacher.",
+                  "這個房間已滿（最多 "+MAX_PLAYERS+" 位學生），請告訴老師。")});
+      var now=Date.now();
+      if(now-liveHost.lastFullToastAt>8000){
+        liveHost.lastFullToastAt=now;
+        toast(L("Room is full ("+MAX_PLAYERS+"/"+MAX_PLAYERS+") — turned away "+info.name+".",
+                "房間已滿（"+MAX_PLAYERS+"／"+MAX_PLAYERS+"），已婉拒 "+info.name+" 加入。"));
+      }
+      return;
+    }
+    var before=liveHost.players.length;
     var res=addOrReclaimPlayer(liveHost,info);
-    if(!res){sendConn(conn,{type:"kicked"});try{conn.close()}catch(e){}return}
-    liveHost.conns[conn.peer]=conn;
-    liveHost.connPlayer[conn.peer]=res.player.id;
-    sendConn(conn,{type:"joined",playerId:res.player.id,name:res.player.name,
-      renamed:res.renamed,reclaimed:res.reclaimed});
-    sendConn(conn,snapshotForPlayer(liveHost,res.player));
-    broadcastState(res.player.id);
-    jingle("pop");
+    if(!res){publishTargeted({type:"kicked",playerId:info.id});return}
+    publishTargeted({type:"joined",playerId:res.player.id,
+      name:res.player.name,renamed:res.renamed,reclaimed:res.reclaimed});
+    broadcastState();
+    if(liveHost.players.length>before)jingle("pop");
     if(screen==="hostLobby"||screen==="hostPodium")render();
     else updateHostAnswerUI();
     return;
   }
-  var pid=liveHost.connPlayer[conn.peer];
-  if(!pid)return;
-  var player=findPlayer(liveHost,pid);
-  if(player)player.lastSeen=Date.now();
+  if(!msg.playerId)return;
+  var player=findPlayer(liveHost,String(msg.playerId));
+  if(!player)return;
+  var wasConnected=player.connected;
+  player.connected=true;player.lastSeen=Date.now();
   if(msg.type==="answer"){
-    var result=recordAnswer(liveHost,pid,msg.idx|0,msg.pick|0,Date.now());
+    var result=recordAnswer(liveHost,player.id,msg.idx|0,msg.pick|0,Date.now(),msg.text);
     if(result){
-      sendConn(conn,snapshotForPlayer(liveHost,player));
       broadcastCounts();
       updateHostAnswerUI();
       maybeAutoReveal();
-    }else if(player){
-      sendConn(conn,snapshotForPlayer(liveHost,player));
+    }else{
+      publishHostState(); /* let the student confirm their locked pick */
     }
     return;
   }
-  if(msg.type==="ping"){sendConn(conn,{type:"pong",serverNow:Date.now()});return}
   if(msg.type==="leave"){
-    if(player)player.connected=false;
+    player.connected=false;
+    broadcastCounts();
+    if(screen==="hostLobby")render();else updateHostAnswerUI();
+    return;
+  }
+  if(!wasConnected&&(msg.type==="ping"||msg.type==="hello")){
     broadcastCounts();
     if(screen==="hostLobby")render();else updateHostAnswerUI();
   }
-}
-function connForPlayer(playerId){
-  if(!liveHost)return null;
-  var keys=Object.keys(liveHost.connPlayer);
-  for(var i=0;i<keys.length;i++)
-    if(liveHost.connPlayer[keys[i]]===playerId)return liveHost.conns[keys[i]]||null;
-  return null;
-}
-function broadcastState(exceptPlayerId){
-  if(!liveHost)return;
-  liveHost.players.forEach(function(p){
-    if(p.id===exceptPlayerId||!p.connected)return;
-    sendConn(connForPlayer(p.id),snapshotForPlayer(liveHost,p));
-  });
-}
-function broadcastCounts(){
-  if(!liveHost)return;
-  var msg={type:"counts",idx:liveHost.idx,phase:liveHost.phase,
-    answeredCount:answeredCount(liveHost,liveHost.idx),
-    connectedCount:connectedCount(liveHost),playerCount:liveHost.players.length};
-  liveHost.players.forEach(function(p){
-    if(p.connected)sendConn(connForPlayer(p.id),msg);
-  });
 }
 function maybeAutoReveal(){
   if(!liveHost||liveHost.phase!=="question")return;
@@ -1368,7 +2216,7 @@ function maybeAutoReveal(){
   if(allAnswered&&!liveHost.revealTimeout){
     var idx=liveHost.idx;
     liveHost.revealTimeout=setTimeout(function(){
-      liveHost.revealTimeout=null;
+      if(liveHost)liveHost.revealTimeout=null;
       if(liveHost&&liveHost.phase==="question"&&liveHost.idx===idx)hostRevealNow();
     },700);
   }
@@ -1384,7 +2232,8 @@ function hostStartQuestion(idx){
 function hostRevealNow(){
   if(!liveHost||!revealRoom(liveHost))return;
   if(liveHost.timer){clearInterval(liveHost.timer);liveHost.timer=null}
-  if(liveHost.revealTimeout){clearTimeout(liveHost.revealTimeout);liveHost.revealTimeout=null}
+  if(liveHost.revealTimeout){clearTimeout(liveHost.revealTimeout);
+    liveHost.revealTimeout=null}
   setMusic(liveHost.settings.music?"lobby":null);jingle("correct");
   broadcastState();
   screen="hostReveal";render();
@@ -1408,25 +2257,28 @@ function hostPlayAgain(){
   liveHost.phase="lobby";liveHost.idx=0;liveHost.startedAt=0;liveHost.deadline=0;
   liveHost.celebrated=false;
   broadcastState();screen="hostLobby";render();
-  toast(L("New game ready — same room, same QR code!","新的一局準備好了——同一個房間、同一個 QR code！"));
+  toast(L("New game ready — same room, same QR code!",
+          "新的一局準備好了——同一個房間、同一個 QR code！"));
 }
 function hostCloseRoom(toEditor){
   if(!liveHost)return;
   var room=liveHost;room.ended=true;
-  Object.keys(room.conns).forEach(function(k){
-    sendConn(room.conns[k],{type:"ended"});
-    try{room.conns[k].close()}catch(e){}
-  });
   stopLiveTimers();
-  try{room.peer.destroy()}catch(e){}
+  if(room.pool){
+    var pool=room.pool;
+    pool.publish(stateTopic(room.roomCode),
+      {type:"ended",mid:makeMid("ended")},false);
+    pool.publish(stateTopic(room.roomCode),"",true); /* clear retained */
+    setTimeout(function(){pool.close()},600);
+  }
   liveHost=null;
+  setConnStatus(false,0,BROKERS.length);
   screen=toEditor?"editor":"home";render();
 }
 function hostKickPlayer(playerId){
   if(!liveHost)return;
   liveHost.kickedIds[playerId]=true;
-  var conn=connForPlayer(playerId);
-  if(conn){sendConn(conn,{type:"kicked"});setTimeout(function(){try{conn.close()}catch(e){}},250)}
+  publishTargeted({type:"kicked",playerId:playerId});
   liveHost.players=liveHost.players.filter(function(p){return p.id!==playerId});
   broadcastState();
   render();
@@ -1474,7 +2326,7 @@ function confettiBurst(){
 /* ============ HOST VIEWS ============ */
 function hostHeadHTML(){
   var total=liveHost.questions.length;
-  return '<div class="game-head"><span class="pill">'+L("Host screen","主持畫面")+" · PIN "+esc(liveHost.pin)+"</span>"+
+  return '<div class="game-head"><span class="pill">'+L("Host screen","主持畫面")+" · "+esc(liveHost.pin)+"</span>"+
    '<span class="pill">'+L("Question ","第 ")+(liveHost.idx+1)+" / "+total+L(""," 題")+"</span>"+
    '<div class="progress"><i style="width:'+Math.round(liveHost.idx/total*100)+'%"></i></div>'+
    '<span class="pill">'+L("Answered ","已作答 ")+'<span id="answeredCount">'+answeredCount(liveHost,liveHost.idx)+"</span> / "+
@@ -1498,10 +2350,10 @@ function viewHostLobby(){
   var players=liveHost.players;
   var joined=players.length,online=connectedCount(liveHost);
   var joinAt=String(liveHost.baseUrl||"").replace(/^https?:\/\//i,"");
-  var roomOnline=liveHost.signaling!=="reconnecting";
+  var roomOnline=(liveHost.brokers||0)>0;
   return '<div class="section-head"><h2>'+L("Live room lobby","即時房間大廳")+'</h2><p class="muted"><b>'+esc(liveHost.quiz.title)+"</b> · "+
     liveHost.questions.length+" "+L("questions","題")+" · "+esc(settingsSummary(liveHost.settings))+"</p></div>"+
-  /* Kahoot-style join bar: small QR + join address + big PIN on top */
+  /* Kahoot-style join bar: small QR + join address + big room code on top */
   '<div class="card joinbar">'+
    '<div class="joinbar-qr">'+
      '<p class="join-label">'+L("Scan to join","掃碼加入")+"</p>"+
@@ -1511,11 +2363,12 @@ function viewHostLobby(){
    '<div class="joinbar-main">'+
      '<p class="join-label">'+L("Join at","加入網址")+"</p>"+
      '<p class="join-url">'+esc(joinAt)+"</p>"+
-     '<p class="join-label">'+L("Game PIN","遊戲 PIN")+"</p>"+
+     '<p class="join-label">'+L("Room code","房間代碼")+"</p>"+
      '<p class="pin-huge">'+esc(liveHost.pin)+"</p>"+
      '<p style="margin-top:10px"><span class="room-status'+(roomOnline?"":" warn")+'"><span class="dot"></span>'+
-       (roomOnline?L("Room online — students can join now","房間已上線，學生可以加入了")
-                  :L("Reconnecting… keep this tab open","重新連線中，請保持分頁開啟"))+"</span></p>"+
+       (roomOnline?L("Room online — students can join now ("+liveHost.brokers+"/"+BROKERS.length+" channels)",
+                     "房間已上線，學生可以加入了（"+liveHost.brokers+"／"+BROKERS.length+" 條通道）")
+                  :L("Connecting to the sync relay… keep this tab open","正在連接同步中繼，請保持分頁開啟"))+"</span></p>"+
      '<label class="f" style="text-align:left;margin-top:14px">'+L("Student link","學生連結")+"</label>"+
      '<code class="payload">'+esc(liveHost.link)+"</code>"+
      '<div class="btnrow"><button class="btn" id="copyStudentLink">'+L("Copy student link","複製學生連結")+"</button>"+
@@ -1523,7 +2376,8 @@ function viewHostLobby(){
    "</div>"+
    '<div class="joinbar-start">'+
      '<p class="count-big" id="joinCount">'+joined+"</p>"+
-     '<p class="join-label">'+L("Participants","參加者")+" · "+L("Online now: ","目前在線：")+online+"</p>"+
+     '<p class="join-label">'+L("Participants","參加者")+" / "+MAX_PLAYERS+" · "+L("Online now: ","目前在線：")+online+"</p>"+
+     '<p class="small muted">'+L("Up to 50 recommended for the smoothest class.","建議 50 位以內最順暢。")+"</p>"+
      '<button class="btn accent big" id="hostStart"'+(online?"":" disabled")+">▶ "+L("Start game","開始遊戲")+
        (joined?" ("+joined+")":"")+"</button>"+
      (online?"":'<p class="small muted" style="margin-top:8px">'+P("Start unlocks when at least one student has joined.","至少一位學生加入後就能開始。")+"</p>")+
@@ -1533,6 +2387,10 @@ function viewHostLobby(){
   '<div class="card participants-card">'+
     "<h2>"+L("Participants","參加者")+' <span class="pill">'+joined+"</span></h2>"+
     '<p class="muted small">'+P("Students appear here live as they scan and join.","學生掃碼加入後會即時出現在這裡。")+"</p>"+
+    (liveHost.syncError?'<div class="notice err" style="text-align:left">'+
+      P("The sync relay is unreachable right now, so students cannot join yet. Check this device's internet (or switch network) — it keeps retrying by itself, and this message disappears once connected.",
+        "目前連不上同步中繼，學生還無法加入。請檢查這台裝置的網路（或換個網路）——系統會自動重試，連上後這個提示會消失。")+
+      '<div class="btnrow"><button class="btn" id="retrySync">'+L("Retry now","立即重試")+"</button></div></div>":"")+
     (joined?'<div class="lobby-grid">'+players.map(function(p){
        return '<div class="lobby-p'+(p.connected?"":" offline")+'">'+charSVG(p.char,"",p.outfit)+
          "<span>"+esc(p.name)+"</span>"+
@@ -1542,8 +2400,8 @@ function viewHostLobby(){
      }).join("")+"</div>"
      :'<div class="waiting-box"><div style="width:84px;height:84px;margin:0 auto">'+charSVG("panda")+"</div>"+
        "<p><b>"+L("Waiting for students to scan…","等待學生掃碼加入…")+"</b></p>"+
-       '<p class="muted small">'+P("Show the QR code and PIN on the big screen. Names and characters will pop in here one by one.","把 QR code 和 PIN 投到大螢幕，名字和角色會一個個出現在這裡。")+"</p></div>")+
-    '<div class="notice warn" style="text-align:left">'+P("Keep this host tab open and online — your browser is the room hub. If a student can't connect, ask them to keep the connecting page open (it retries by itself) and check the PIN matches this screen.","請保持這個主持分頁開啟並連網——你的瀏覽器是房間中心。若學生連不上，請他們保持連線頁面開啟（會自動重試），並確認 PIN 與這個畫面相同。")+"</div>"+
+       '<p class="muted small">'+P("Show the QR code and room code on the big screen. Names and characters will pop in here one by one.","把 QR code 和房間代碼投到大螢幕，名字和角色會一個個出現在這裡。")+"</p></div>")+
+    '<div class="notice warn" style="text-align:left">'+P("Keep this host tab open and online for the whole game. If a student can't join, ask them to keep the connecting page open (it retries by itself), check the room code matches this screen, and try switching between Wi-Fi and mobile data.","整個遊戲期間請保持這個主持分頁開啟並連網。若學生無法加入，請他們保持連線頁面開啟（會自動重試），確認房間代碼與這個畫面相同，並試著切換 Wi-Fi／行動網路。")+"</div>"+
     '<div class="btnrow" style="max-width:480px;margin:14px auto 0">'+
       '<button class="btn ghost" id="hostCloseRoom">'+L("Close room & back to editor","關閉房間，回出題區")+"</button></div>"+
   "</div>";
@@ -1556,6 +2414,10 @@ function bindHostLobby(){
     download("ecam-quiz-qr.svg",liveHost.qrSvg,"image/svg+xml")});
   $$("[data-kick]").forEach(function(b){b.addEventListener("click",function(){
     hostKickPlayer(b.getAttribute("data-kick"))})});
+  var retrySync=$("#retrySync");
+  if(retrySync)retrySync.addEventListener("click",function(){
+    liveHost.syncError=false;connectHostPool();render();
+    toast(L("Reconnecting…","重新連線中…"))});
   var start=$("#hostStart");
   if(start)start.addEventListener("click",function(){
     ensureAudio();
@@ -1570,8 +2432,12 @@ function viewHostQ(){
    (s.timerOn?'<div class="timerbar" id="hTimerBar"><i id="hTimerFill" style="width:100%"></i></div>'+
      '<p class="small muted" style="text-align:right;font-weight:800"><span id="hTimerNum">'+q.seconds+"</span>s</p>":"")+
    '<div class="card qcard"><p class="qtext">'+esc(q.text)+"</p>"+picHTML(q.image)+"</div>"+
-   '<div class="answers">'+q.options.map(function(text,i){
-      return '<div class="ans c'+i+'" role="presentation">'+SHAPES[i]+"<span>"+esc(text)+"</span></div>"}).join("")+"</div>"+
+   (q.type==="type"
+     ?'<div class="card type-host-card"><p class="type-big">✍️ '+L("Type the answer!","打字作答！")+"</p>"+
+      '<p class="muted">'+P("Students type on their phones — one answer each. The correct answer stays hidden until you reveal it.",
+        "學生在手機上打字，每人一次。公布前不會顯示正確答案。")+"</p></div>"
+     :'<div class="answers">'+q.options.map(function(text,i){
+        return '<div class="ans c'+i+'" role="presentation">'+SHAPES[i]+"<span>"+esc(text)+"</span></div>"}).join("")+"</div>")+
    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">'+L("Who has answered","誰已作答")+'</h3>'+
      '<div class="chip-row" id="answeredChips">'+answeredChipsHTML()+"</div></div>"+
    '<div class="btnrow" style="max-width:720px;margin:16px auto 0">'+
@@ -1609,16 +2475,34 @@ function bindHostQ(){
   },140);
 }
 function viewHostReveal(){
-  var q=liveHost.questions[liveHost.idx],counts=answerCounts(liveHost,liveHost.idx);
-  var max=Math.max(1,Math.max.apply(null,counts));
+  var q=liveHost.questions[liveHost.idx];
   var last=liveHost.idx>=liveHost.questions.length-1;
   var top=standingsFromPlayers(liveHost.players).slice(0,5).map(publicPlayer);
-  return hostHeadHTML()+
-   '<div class="card qcard"><p class="qtext">'+esc(q.text)+"</p>"+picHTML(q.image)+
-   '<div class="count-bars">'+q.options.map(function(text,i){
+  var body;
+  if(q.type==="type"){
+    var groups=typedAnswerGroups(liveHost,liveHost.idx);
+    var gmax=Math.max(1,Math.max.apply(null,groups.map(function(g){return g.count}).concat([0])));
+    body='<div class="correct-banner">✅ '+L("Correct answer: ","正確答案：")+
+      "<b>"+esc(q.accepted.join(" / "))+"</b>"+
+      (q.closeSpelling?'<br><span class="small">'+P("Close spelling was accepted (one-letter typo, 5+ letters).","已接受接近拼字（5 個字母以上錯一個字母也算對）。")+"</span>":"")+
+      "</div>"+
+      (groups.length?'<div class="count-bars">'+groups.map(function(g){
+        return '<div class="count-row"><span style="min-width:26px">'+(g.correct?"✅":"❌")+'</span>'+
+         '<span style="flex:0 1 220px">'+esc(g.text)+"</span>"+
+         '<span class="bar"><i style="width:'+Math.round(g.count/gmax*100)+'%;background:'+(g.correct?"var(--good)":"var(--bad)")+'"></i></span><span>'+g.count+"</span>"+
+         '<span class="who">'+esc(g.names.join(", "))+"</span></div>";
+      }).join("")+"</div>"
+      :'<p class="muted" style="margin-top:14px;text-align:center">'+L("No one answered this question.","這一題沒有人作答。")+"</p>");
+  }else{
+    var counts=answerCounts(liveHost,liveHost.idx);
+    var max=Math.max(1,Math.max.apply(null,counts));
+    body='<div class="count-bars">'+q.options.map(function(text,i){
       return '<div class="count-row"><span style="min-width:26px">'+(i===q.correct?"✅":"")+'</span><span style="flex:0 1 220px">'+esc(text)+'</span>'+
        '<span class="bar"><i style="width:'+Math.round(counts[i]/max*100)+'%;background:var(--'+["a","b","c","d"][i]+')"></i></span><span>'+counts[i]+"</span></div>";
-    }).join("")+"</div></div>"+
+    }).join("")+"</div>";
+  }
+  return hostHeadHTML()+
+   '<div class="card qcard"><p class="qtext">'+esc(q.text)+"</p>"+picHTML(q.image)+body+"</div>"+
    (liveHost.settings.leaderboard&&top.length
      ?'<div class="card" style="margin-top:16px"><h2 style="text-align:center">🏆 '+L("Top 5","前五名")+"</h2>"+boardHTML(top)+"</div>":"")+
    '<div class="btnrow" style="max-width:640px;margin:18px auto 0">'+
@@ -1646,9 +2530,12 @@ function viewHostPodium(){
   var avgAcc=list.length&&liveHost.questions.length
     ?Math.round(list.reduce(function(a,p){return a+p.correct},0)/(list.length*liveHost.questions.length)*100):0;
   return '<div class="hero" style="padding-top:22px"><h1>🏆 '+L("Final results","最終結果")+' 🎉</h1>'+
-   '<p class="tag">'+esc(liveHost.quiz.title)+" · PIN "+esc(liveHost.pin)+"</p></div>"+
+   '<p class="tag">'+esc(liveHost.quiz.title)+" · "+esc(liveHost.pin)+"</p></div>"+
    '<div class="card">'+(list.length?podiumHTML(list):'<p class="muted" style="text-align:center">'+L("No students played this game.","這場沒有學生參加。")+"</p>")+
-   (list.length>3?boardHTML(list.slice(3),3):"")+
+   (list.length>3?boardHTML(list.slice(3,20),3):"")+
+   (list.length>20?'<p class="muted small" style="text-align:center;margin-top:10px">'+
+     L("Showing the top 20 — download the CSV for everyone's scores.",
+       "只顯示前 20 名——下載 CSV 可看所有人的成績。")+"</p>":"")+
    '<div class="stat-grid">'+
      '<div class="stat"><b>'+list.length+'</b><span>'+L("Students","學生人數")+'</span></div>'+
      '<div class="stat"><b>'+avgScore+'</b><span>'+L("Average score","平均分數")+'</span></div>'+
@@ -1677,236 +2564,128 @@ function bindHostPodium(){
   $("#hostCloseRoom2").addEventListener("click",function(){hostCloseRoom(true)});
 }
 /* ============ STUDENT: connect / join / play ============ */
-function startStudentSession(roomPeerId){
-  var roomId=normalizeRoomId(roomPeerId);
-  if(!roomId)return;
-  if(liveStudent){
-    if(liveStudent.reconnectTimer)clearTimeout(liveStudent.reconnectTimer);
-    if(liveStudent.dialTimer)clearTimeout(liveStudent.dialTimer);
-    if(liveStudent.pingTimer)clearInterval(liveStudent.pingTimer);
-    try{if(liveStudent.conn)liveStudent.conn.close()}catch(e){}
-    try{if(liveStudent.peer)liveStudent.peer.destroy()}catch(e){}
-  }
-  liveStudent={roomPeerId:roomId,playerId:makePlayerId(),peer:null,conn:null,
-    info:null,state:null,joined:false,assignedName:"",connecting:true,
-    connected:false,ended:"",attempt:0,maxAttempts:6,dialing:false,
-    statusKey:"loading",detail:"",reconnectTimer:null,dialTimer:null,
-    pingTimer:null,timer:null,pendingPick:-1,lastPhase:"",lastIdx:-1,
-    celebratedKey:""};
+function startStudentSession(code){
+  var raw=roomRaw(code);
+  if(raw.length!==12)return;
+  var keepId=(liveStudent&&liveStudent.roomRaw===raw&&!liveStudent.ended)
+    ?liveStudent.playerId:null;
+  if(liveStudent)teardownStudent(liveStudent);
+  liveStudent={roomRaw:raw,roomCode:displayRoomCode(raw),
+    playerId:keepId||makePlayerId(),pool:null,brokers:0,
+    info:null,state:null,joined:false,joining:false,assignedName:"",
+    connected:false,ended:"",detail:"",lastSeq:-1,lastMsgAt:0,
+    joinTimer:null,answerTimer:null,pingTimer:null,staleTimer:null,
+    notFoundTimer:null,timer:null,pendingPick:-1,pendingText:null,pendingAnswer:null,
+    lastPhase:"",lastIdx:-1,celebratedKey:"",joinStartedAt:0};
   screen="studentJoin";render();
   connectStudent();
 }
-function studentStatusText(st){
-  switch(st.statusKey){
-    case "loading":return L("Loading the connection…","正在載入連線…");
-    case "signaling":return L("Getting your connection ready…","正在準備你的連線…");
-    case "dialing":return L("Connecting to your teacher's room…","正在連到老師的房間…");
-    case "retrying":return L("Still trying — the room may be busy or the network slow…","還在努力連線，房間可能忙碌或網路較慢…");
-    case "connected":return L("Connected!","連上了！");
-    default:return L("Connecting…","連線中…");
-  }
-}
-function setStudentStatus(key,detail){
-  var st=liveStudent;if(!st)return;
-  st.statusKey=key;if(detail!=null)st.detail=detail;
-  /* Only re-render the plain connecting screen — never wipe the
-     name/character form once the room info has arrived. */
-  if(screen==="studentJoin"&&!st.info&&!st.ended)render();
-}
-function failStudent(detail){
-  var st=liveStudent;if(!st||st.ended)return;
-  st.connecting=false;st.dialing=false;st.connected=false;
-  st.detail=detail||st.detail||"";
-  st.ended="notfound";
-  if(screen==="studentJoin")render();
-}
-function scheduleStudentReconnect(reason){
-  var st=liveStudent;if(!st||st.ended||st.reconnectTimer)return;
-  if(!st.joined&&st.attempt>=st.maxAttempts){failStudent(reason);return}
-  var delay=st.joined
-    ?Math.min(10000,1500*Math.pow(1.6,Math.min(st.attempt,6)))
-    :Math.min(8000,900*Math.pow(2,Math.max(0,st.attempt-1)));
-  setStudentStatus("retrying",reason||st.detail);
-  st.reconnectTimer=setTimeout(function(){
-    st.reconnectTimer=null;
-    if(liveStudent===st&&!st.ended&&!st.connected)connectStudent();
-  },delay);
-}
-/* One dial attempt failed (timeout / peer-unavailable / channel closed
-   before opening). Close it cleanly and retry with backoff instead of
-   giving up after a single try. */
-function failStudentDial(conn,reason){
-  var st=liveStudent;if(!st||st.ended)return;
-  if(conn&&conn._ecamFailed)return;
-  if(conn)conn._ecamFailed=true;
-  if(st.dialTimer){clearTimeout(st.dialTimer);st.dialTimer=null}
-  if(st.pingTimer){clearInterval(st.pingTimer);st.pingTimer=null}
-  st.dialing=false;st.connected=false;
-  if(conn){conn._ecamClosed=true;conn._ecamQueue=[];
-    try{conn.close()}catch(e){}}
-  if(st.conn===conn)st.conn=null;
-  st.detail=reason||"";
-  if(screen==="studentLive"||(screen==="studentJoin"&&st.info))render();
-  scheduleStudentReconnect(reason);
-}
-function dialStudent(){
-  var st=liveStudent;
-  if(!st||st.ended||st.connected||st.dialing)return;
-  if(!st.peer||st.peer.destroyed||!st.peer.open)return;
-  st.dialing=true;st.connecting=true;
-  if(!st.joined)st.attempt++;
-  setStudentStatus("dialing","");
-  var conn;
-  try{
-    conn=st.peer.connect(st.roomPeerId,
-      {reliable:true,serialization:"json",metadata:{playerId:st.playerId}});
-  }catch(e){st.dialing=false;scheduleStudentReconnect("dial-error");return}
-  st.conn=conn;
-  var opened=false;
-  /* Generous per-attempt timeout: ICE + TURN relay setup on mobile
-     data can take a while; retries below cover the rest. */
-  st.dialTimer=setTimeout(function(){
-    if(liveStudent===st&&!opened&&st.conn===conn&&!st.ended)
-      failStudentDial(conn,"timeout");
-  },18000);
-  conn.on("open",function(){
-    if(liveStudent!==st||st.ended)return;
-    opened=true;st.connected=true;st.connecting=false;st.dialing=false;
-    st.attempt=0;st.detail="";st.statusKey="connected";
-    if(st.dialTimer){clearTimeout(st.dialTimer);st.dialTimer=null}
-    if(st.pingTimer)clearInterval(st.pingTimer);
-    st.pingTimer=setInterval(function(){
-      if(liveStudent===st&&st.conn===conn&&conn.open)
-        sendConn(conn,{type:"ping",playerId:st.playerId});
-    },15000);
-    if(st.joined){
-      sendConn(conn,{type:"join",playerId:st.playerId,name:player.name,
-        char:player.char,outfit:player.outfit});
-    }else{
-      sendConn(conn,{type:"hello",playerId:st.playerId});
-    }
-    if(screen==="studentJoin"||screen==="studentLive")render();
-  });
-  conn.on("data",function(msg){handleStudentData(msg)});
-  function gone(){
-    if(liveStudent!==st||st.ended)return;
-    if(st.conn!==conn)return;
-    if(opened||st.joined){
-      st.connected=false;st.dialing=false;
-      if(st.pingTimer){clearInterval(st.pingTimer);st.pingTimer=null}
-      conn._ecamClosed=true;
-      if(screen==="studentLive"||screen==="studentJoin")render();
-      scheduleStudentReconnect("closed");
-    }else{
-      failStudentDial(conn,"closed");
-    }
-  }
-  conn.on("close",gone);
-  conn.on("error",gone);
+function teardownStudent(st){
+  ["joinTimer","answerTimer","pingTimer","staleTimer","timer"].forEach(
+    function(k){if(st[k]){clearInterval(st[k]);st[k]=null}});
+  if(st.notFoundTimer){clearTimeout(st.notFoundTimer);st.notFoundTimer=null}
+  if(st.pool){try{st.pool.close()}catch(e){}st.pool=null}
 }
 function connectStudent(){
-  var st=liveStudent;if(!st||st.ended||st.connected||st.dialing)return;
-  st.connecting=true;
-  setStudentStatus(st.peer?"signaling":"loading");
-  ensurePeerJs().then(function(Peer){
-    if(liveStudent!==st||st.ended)return;
-    if(!st.peer||st.peer.destroyed){
-      var peer;
-      try{peer=new Peer(peerOptions())}catch(e){
-        scheduleStudentReconnect("peer-error");return}
-      st.peer=peer;
-      peer.on("open",function(){
-        if(liveStudent!==st||st.peer!==peer||st.ended)return;
-        dialStudent();
-      });
-      peer.on("disconnected",function(){
-        if(liveStudent!==st||st.peer!==peer||st.ended)return;
-        setStudentStatus("signaling","signaling");
-        try{peer.reconnect()}catch(e){}
-        /* If signaling does not come back, rebuild the peer from scratch. */
-        setTimeout(function(){
-          if(liveStudent===st&&st.peer===peer&&!st.ended&&!st.connected&&
-             (peer.destroyed||peer.disconnected)){
-            try{peer.destroy()}catch(e){}
-            if(st.peer===peer)st.peer=null;
-            scheduleStudentReconnect("signaling");
-          }
-        },9000);
-      });
-      peer.on("error",function(err){
-        if(liveStudent!==st||st.peer!==peer||st.ended)return;
-        var type=(err&&err.type)||"error";
-        if(type==="peer-unavailable"){
-          /* Host not registered (yet) or signaling hiccup — retry,
-             do not fail the student on the first miss. */
-          if(st.conn&&!st.connected)failStudentDial(st.conn,type);
-          else scheduleStudentReconnect(type);
-        }else if(type==="network"||type==="server-error"||
-                 type==="socket-error"||type==="socket-closed"){
-          if(st.conn&&!st.connected)failStudentDial(st.conn,type);
-          else scheduleStudentReconnect(type);
-        }else if(!st.connected){
-          st.detail=type;
-          if(screen==="studentJoin"&&!st.info)render();
-        }
-      });
+  var st=liveStudent;if(!st||st.ended)return;
+  st.pool=new MqttPool("ecam-s-"+st.playerId,{
+    onMessage:function(topic,msg){
+      if(liveStudent===st)handleStudentData(msg)},
+    onStatus:function(count){
+      if(liveStudent!==st||st.ended)return;
+      st.brokers=count;st.connected=count>0;
+      setConnStatus(true,count,BROKERS.length);
+      if(screen==="studentJoin"&&!st.info)render();
+      else if(screen==="studentJoin"&&st.info&&!st.joined)render();
+    },
+    onReady:function(){
+      if(liveStudent!==st||st.ended)return;
+      if(st.joining&&!st.joined)sendStudentJoin();
+      if(st.pendingAnswer)sendStudentAnswer();
+    },
+    onAllFailed:function(){
+      if(liveStudent!==st||st.ended)return;
+      st.detail="relay";
+      if(screen==="studentJoin"&&!st.info)render();
     }
-    if(st.peer.open){dialStudent();return}
-    setStudentStatus("signaling");
-    /* Wait for our own Peer "open" before dialing; if signaling never
-       answers, rebuild and retry rather than hanging forever. */
-    var peerRef=st.peer;
-    setTimeout(function(){
-      if(liveStudent===st&&st.peer===peerRef&&!st.ended&&!st.connected&&
-         !peerRef.open&&!st.dialing){
-        try{peerRef.destroy()}catch(e){}
-        if(st.peer===peerRef)st.peer=null;
-        scheduleStudentReconnect("signaling-timeout");
-      }
-    },15000);
-  }).catch(function(){
-    if(liveStudent!==st)return;
-    st.connecting=false;st.ended="loadfail";st.detail="library";
-    if(screen==="studentJoin")render();
   });
+  st.pool.subscribe(stateTopic(st.roomRaw));
+  st.pool.start();
+  setConnStatus(true,0,BROKERS.length);
+  /* If no room state arrives, the code is wrong or the host has not
+     opened the room yet. Keep listening — if the host opens it late,
+     this page walks in by itself. */
+  st.notFoundTimer=setTimeout(function(){
+    if(liveStudent!==st||st.ended||st.info)return;
+    st.ended="notfound";
+    if(screen==="studentJoin")render();
+  },14000);
+  /* Presence heartbeat once joined. */
+  st.pingTimer=setInterval(function(){
+    if(liveStudent!==st||st.ended||!st.pool)return;
+    if(st.joined)st.pool.publish(inboxTopic(st.roomRaw),
+      {type:"ping",mid:makeMid("ping"),playerId:st.playerId},false);
+  },6000);
+  /* Stale-host warning: host heartbeats state every 10s. */
+  st.staleTimer=setInterval(function(){
+    if(liveStudent!==st||st.ended||!st.joined)return;
+    var stale=st.lastMsgAt&&Date.now()-st.lastMsgAt>26000;
+    if(stale!==!!st.staleWarned){
+      st.staleWarned=stale;
+      if(screen==="studentLive"||screen==="studentJoin")render();
+    }
+  },4000);
+}
+function sendStudentJoin(){
+  var st=liveStudent;if(!st||!st.pool)return;
+  st.pool.publish(inboxTopic(st.roomRaw),
+    {type:"join",mid:makeMid("join"),playerId:st.playerId,
+     name:player.name,char:player.char,outfit:player.outfit},false);
+}
+function sendStudentAnswer(){
+  var st=liveStudent;if(!st||!st.pool||!st.pendingAnswer)return;
+  st.pool.publish(inboxTopic(st.roomRaw),
+    {type:"answer",mid:makeMid("ans"),playerId:st.playerId,
+     idx:st.pendingAnswer.idx,pick:st.pendingAnswer.pick,
+     text:st.pendingAnswer.text||""},false);
 }
 function handleStudentData(msg){
   var st=liveStudent;if(!st||!msg||typeof msg!=="object")return;
-  if(msg.type==="ping"){sendConn(st.conn,{type:"pong",playerId:st.playerId});return}
-  if(msg.type==="pong")return;
-  if(msg.type==="roomInfo"){
-    if(st.joined)return; /* reconnect greeting; state follows */
-    st.info=msg;st.connecting=false;st.connected=true;
-    if(msg.settings&&msg.settings.music)setMusic("lobby");
-    if(screen==="studentJoin")render();
-    return;
-  }
+  st.lastMsgAt=Date.now();
+  if(st.staleWarned&&msg.type==="state"){st.staleWarned=false}
   if(msg.type==="joined"){
-    st.joined=true;st.connected=true;st.connecting=false;st.playerId=msg.playerId;st.assignedName=msg.name;
+    if(msg.playerId!==st.playerId)return;
+    var first=!st.joined;
+    st.joined=true;st.joining=false;st.assignedName=msg.name;
     player.name=msg.name;
-    if(msg.renamed)toast(L("That name was taken — you are “"+msg.name+"”.","名字有人用了，你是「"+msg.name+"」。"));
-    if(msg.reclaimed)toast(L("Welcome back, "+msg.name+"! Your score is restored.","歡迎回來，"+msg.name+"！分數已恢復。"));
-    screen="studentLive";render();
+    if(st.joinTimer){clearInterval(st.joinTimer);st.joinTimer=null}
+    if(first)jingle("pop");
+    if(first&&msg.renamed)
+      toast(L("That name was taken — you are “"+msg.name+"”.",
+              "名字有人用了，你是「"+msg.name+"」。"));
+    if(first&&msg.reclaimed)
+      toast(L("Welcome back, "+msg.name+"! Your score is restored.",
+              "歡迎回來，"+msg.name+"！分數已恢復。"));
+    if(st.state){screen="studentLive";render()}
     return;
   }
-  if(msg.type==="state"){
-    var prevPhase=st.state?st.state.phase:"",prevIdx=st.state?st.state.idx:-1;
-    st.state=msg;st.connected=true;st.connecting=false;
-    st.offset=(msg.serverNow||Date.now())-Date.now();
-    if(msg.you){st.assignedName=msg.you.name;player.name=msg.you.name;
-      player.char=msg.you.char;player.outfit=msg.you.outfit}
-    if(msg.phase!==prevPhase||msg.idx!==prevIdx)st.pendingPick=-1;
-    screen="studentLive";render();
-    /* sounds + music follow the host's phase */
-    var musicOn=msg.settings&&msg.settings.music;
-    if(msg.phase==="question")setMusic(musicOn?"question":null);
-    else setMusic(musicOn?"lobby":null);
-    if(msg.phase==="reveal"&&prevPhase!=="reveal"&&msg.you&&msg.you.result)
-      jingle(msg.you.result.correct?"correct":"wrong");
-    if(msg.phase==="podium"){
-      var key=msg.title+"|"+(msg.you?msg.you.score:0)+"|"+msg.total;
-      if(st.celebratedKey!==key){st.celebratedKey=key;jingle("fanfare");confettiBurst()}
-    }
+  if(msg.type==="rejected"){
+    if(msg.playerId!==st.playerId||st.joined)return;
+    st.joining=false;
+    if(st.joinTimer){clearInterval(st.joinTimer);st.joinTimer=null}
+    st.ended=msg.reason==="full"?"full":"rejected";
+    st.detail=msg.message||"";
+    teardownStudent(st);
+    setConnStatus(false,0,BROKERS.length);
+    screen="studentJoin";render();
+    return;
+  }
+  if(msg.type==="kicked"||msg.type==="ended"){
+    if(msg.type==="kicked"&&msg.playerId!==st.playerId)return;
+    st.ended=msg.type;
+    teardownStudent(st);
+    setConnStatus(false,0,BROKERS.length);
+    stopLiveTimers();screen="studentEnded";render();
     return;
   }
   if(msg.type==="counts"){
@@ -1920,35 +2699,92 @@ function handleStudentData(msg){
     }
     return;
   }
-  if(msg.type==="kicked"||msg.type==="ended"){
-    st.ended=msg.type;st.connected=false;
-    if(st.reconnectTimer){clearTimeout(st.reconnectTimer);st.reconnectTimer=null}
-    stopLiveTimers();screen="studentEnded";render();
+  if(msg.type!=="state")return;
+  if(roomRaw(msg.room||msg.pin)!==st.roomRaw)return;
+  var seq=msg.seq||0;
+  if(seq<st.lastSeq)return; /* stale retained copy from another broker */
+  var sameSeq=seq===st.lastSeq&&st.state;
+  st.lastSeq=seq;
+  var prevPhase=st.state?st.state.phase:"",prevIdx=st.state?st.state.idx:-1;
+  attachYou(msg,st.playerId);
+  var inRoom=!!msg.you;
+  if(!st.info){
+    st.info={title:msg.title,subtitle:msg.subtitle,settings:msg.settings,
+      pin:msg.pin,total:msg.total,phase:msg.phase,
+      playerCount:msg.playerCount,maxPlayers:msg.maxPlayers||MAX_PLAYERS};
+    if(st.notFoundTimer){clearTimeout(st.notFoundTimer);st.notFoundTimer=null}
+    if(st.ended==="notfound")st.ended="";
+    if(msg.settings&&msg.settings.music)setMusic("lobby");
+  }
+  st.state=msg;
+  if(inRoom&&!st.joined){
+    /* Host state lists me: join confirmed even if the ack was missed. */
+    st.joined=true;st.joining=false;
+    st.assignedName=msg.you.name;player.name=msg.you.name;
+    if(st.joinTimer){clearInterval(st.joinTimer);st.joinTimer=null}
+  }
+  if(msg.you){
+    st.assignedName=msg.you.name;player.name=msg.you.name;
+    player.char=msg.you.char;player.outfit=msg.you.outfit;
+    if(st.pendingAnswer&&msg.you.pick>=0){
+      st.pendingAnswer=null;
+      if(st.answerTimer){clearInterval(st.answerTimer);st.answerTimer=null}
+    }
+  }
+  if(sameSeq){
+    /* Counts/picks refresh only — update numbers, never re-render the
+       question under the student's finger. */
+    var el2=$("#studentAnsweredCount");
+    if(el2)el2.textContent=msg.answeredCount+" / "+msg.connectedCount;
+    var pc2=$("#studentPlayerCount");if(pc2)pc2.textContent=msg.playerCount;
+    if(st.joined&&screen==="studentJoin"){screen="studentLive";render()}
     return;
   }
-  if(msg.type==="error"){toast(msg.message||L("Something went wrong.","出了點問題。"))}
+  if(msg.phase!==prevPhase||msg.idx!==prevIdx){
+    st.pendingPick=-1;st.pendingAnswer=null;
+    if(msg.idx!==prevIdx||(msg.phase==="question"&&prevPhase!=="question"))
+      st.pendingText=null;
+    if(st.answerTimer){clearInterval(st.answerTimer);st.answerTimer=null}
+  }
+  if(st.joined){
+    screen="studentLive";render();
+  }else if(screen==="studentJoin"){
+    render();
+  }
+  var musicOn=msg.settings&&msg.settings.music;
+  if(st.joined){
+    if(msg.phase==="question")setMusic(musicOn?"question":null);
+    else setMusic(musicOn?"lobby":null);
+  }
+  if(msg.phase==="reveal"&&prevPhase!=="reveal"&&msg.you&&msg.you.result)
+    jingle(msg.you.result.correct?"correct":"wrong");
+  if(msg.phase==="podium"&&st.joined){
+    var key=msg.title+"|"+(msg.you?msg.you.score:0)+"|"+msg.total;
+    if(st.celebratedKey!==key){
+      st.celebratedKey=key;jingle("fanfare");confettiBurst()}
+  }
 }
 function studentLeave(){
   var st=liveStudent;
   if(st){
-    sendConn(st.conn,{type:"leave"});
+    if(st.pool&&st.joined)st.pool.publish(inboxTopic(st.roomRaw),
+      {type:"leave",mid:makeMid("leave"),playerId:st.playerId},false);
     st.ended="left";
-    if(st.reconnectTimer)clearTimeout(st.reconnectTimer);
-    if(st.dialTimer)clearTimeout(st.dialTimer);
-    if(st.pingTimer)clearInterval(st.pingTimer);
-    try{if(st.conn)st.conn.close()}catch(e){}
-    try{if(st.peer)st.peer.destroy()}catch(e){}
+    teardownStudent(st);
   }
   liveStudent=null;stopLiveTimers();
-  try{history.replaceState(null,"","#")}catch(e){}
+  setConnStatus(false,0,BROKERS.length);
+  try{history.replaceState(null,"",window.location.pathname)}catch(e){}
   screen="home";render();
 }
 function reconnectBannerHTML(){
   var st=liveStudent;
-  if(!st||st.connected||st.ended)return "";
+  if(!st||st.ended)return "";
+  if(st.brokers>0&&!st.staleWarned)return "";
   return '<div class="notice warn" style="text-align:center"><b>'+
-    L("Connection lost — reconnecting to the host…","連線中斷，正在重新連到主持人…")+"</b><br>"+
-    P("Keep this page open. Your name, character and score are kept.","請保持這個頁面開啟，名字、角色和分數都會保留。")+"</div>";
+    L("Connection lost — reconnecting…","連線中斷，正在重新連線…")+"</b><br>"+
+    P("Keep this page open. Your name, character and score are kept.",
+      "請保持這個頁面開啟，名字、角色和分數都會保留。")+"</div>";
 }
 function charGridHTML(kind){
   return '<div class="char-grid">'+CHARACTERS.filter(function(c){return c.kind===kind}).map(function(c){
@@ -1979,94 +2815,138 @@ function dressUpHTML(){
 var NICKNAMES=["Sunny","小太陽","Bubble","阿包","Rocket","星星","Mango","芒果","Tiger","小虎","Cloud","雲朵","Pepper","辣椒","Lucky","幸運星"];
 function viewStudentJoin(){
   var st=liveStudent;
-  var pin=displayPinFromRoomId(st.roomPeerId);
-  if(st.ended==="notfound"||st.ended==="loadfail"){
+  var code=st.roomCode;
+  if(st.ended==="full"||st.ended==="rejected"){
     return '<div class="join-wrap"><div class="card" style="text-align:center">'+
       '<div style="width:92px;height:92px;margin:0 auto">'+charSVG("owl")+"</div>"+
-      "<h2>"+L("Can't reach the host room","連不到主持人的房間")+"</h2>"+
-      '<p class="muted">'+(st.ended==="loadfail"
-        ?P("The connection library couldn't load. Check your internet and try again.","連線程式載入失敗，請檢查網路後再試一次。")
-        :P("We tried several times. The room may have closed, or the host tab is no longer open. Ask your teacher to check the room is open and the PIN below matches, then try again — switching between Wi-Fi and mobile data can also help.","我們已經重試了好幾次。房間可能已關閉，或主持分頁已關閉。請老師確認房間還開著、下面的 PIN 相符，再試一次；切換 Wi-Fi／行動網路也可能有幫助。"))+"</p>"+
-      '<p class="pin-big">PIN '+esc(pin)+"</p>"+
-      (st.detail?'<p class="small muted">'+L("Connection detail: ","連線細節：")+esc(st.detail)+"</p>":"")+
+      "<h2>"+L(st.ended==="full"?"This room is full":"Could not join",
+               st.ended==="full"?"這個房間已滿":"無法加入")+"</h2>"+
+      '<p class="muted">'+esc(st.detail||
+        L("Please tell your teacher.","請告訴老師。"))+"</p>"+
+      '<p class="pin-big">'+esc(code)+"</p>"+
+      '<div class="btnrow" style="max-width:420px;margin:18px auto 0">'+
+      '<button class="btn accent big" id="studentRetry">'+L("Try again","再試一次")+"</button></div>"+
+      "</div></div>";
+  }
+  if(st.ended==="notfound"){
+    return '<div class="join-wrap"><div class="card" style="text-align:center">'+
+      '<div style="width:92px;height:92px;margin:0 auto">'+charSVG("owl")+"</div>"+
+      "<h2>"+L("Can't find this room","找不到這個房間")+"</h2>"+
+      '<p class="muted">'+
+        P("Check the room code matches the big screen and your teacher has opened the room, then try again. Switching between Wi-Fi and mobile data can also help. This page keeps listening — if the room opens, you will walk in by yourself.",
+          "請確認房間代碼和大螢幕相同、老師已開啟房間，再試一次。切換 Wi-Fi／行動網路也可能有幫助。這個頁面會持續聆聽，房間一開啟你就會自動進入。")+"</p>"+
+      '<p class="pin-big">'+esc(code)+"</p>"+
+      '<p class="small muted">'+L("Sync channels connected: ","已連接的同步通道：")+
+        st.brokers+" / "+BROKERS.length+"</p>"+
       '<div class="btnrow" style="max-width:420px;margin:18px auto 0"><button class="btn accent big" id="studentRetry">'+L("Try again","再試一次")+"</button></div>"+
-      '<label class="f" for="pinInput" style="text-align:center;margin-top:22px">'+L("…or type the Game PIN from the big screen","…或輸入大螢幕上的遊戲 PIN")+"</label>"+
-      '<div class="pin-join-row"><input type="text" id="pinInput" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="PIN" value="'+esc(pin)+'">'+
+      '<label class="f" for="pinInput" style="text-align:center;margin-top:22px">'+L("…or type the room code from the big screen","…或輸入大螢幕上的房間代碼")+"</label>"+
+      '<div class="pin-join-row"><input type="text" id="pinInput" class="room-code-input" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" value="'+esc(code)+'">'+
       '<button class="btn" id="pinJoin">'+L("Join","加入")+"</button></div>"+
       "</div></div>";
   }
   if(!st.info){
-    var attempt=Math.max(1,st.attempt||1);
     return '<div class="join-wrap"><div class="card" style="text-align:center">'+
       '<div style="width:92px;height:92px;margin:0 auto" class="pulse-char">'+charSVG("penguin")+"</div>"+
-      "<h2>"+esc(studentStatusText(st))+"</h2>"+
-      '<p class="muted">'+P("Hang tight and keep this page open — it retries by itself if the network is slow.","稍等一下並保持這個頁面開啟——網路慢時它會自動重試。")+"</p>"+
-      '<div class="conn-attempts" aria-hidden="true"><i style="width:'+Math.round(attempt/st.maxAttempts*100)+'%"></i></div>'+
-      '<p class="small muted">'+L("Attempt ","第 ")+attempt+" / "+st.maxAttempts+L(""," 次")+
-        " · PIN "+esc(pin)+
-        (st.detail?" · "+esc(st.detail):"")+"</p>"+
+      "<h2>"+L("Connecting to your teacher's room…","正在連到老師的房間…")+"</h2>"+
+      '<p class="muted">'+P("Hang tight and keep this page open — it retries by itself if the network is slow.",
+                            "稍等一下並保持這個頁面開啟——網路慢時它會自動重試。")+"</p>"+
+      '<p class="pin-big">'+esc(code)+"</p>"+
+      '<p class="small muted">'+L("Sync channels connected: ","已連接的同步通道：")+
+        st.brokers+" / "+BROKERS.length+"</p>"+
       "</div></div>";
   }
   var info=st.info;
+  var stale=st.lastMsgAt&&Date.now()-st.lastMsgAt>26000;
   return '<div class="join-wrap"><div class="card" style="text-align:center">'+
     '<div style="width:92px;height:92px;margin:0 auto">'+charSVG(player.char,"",player.outfit)+"</div>"+
     "<h2>"+esc(info.title)+"</h2>"+
     (info.subtitle?'<p class="muted">'+esc(info.subtitle)+"</p>":"")+
-    '<p class="small muted" style="margin-top:6px">PIN '+esc(info.pin)+" · "+info.total+" "+L("questions","題")+" · "+esc(settingsSummary(info.settings))+"</p>"+
+    '<p class="small muted" style="margin-top:6px">'+esc(info.pin)+" · "+info.total+" "+L("questions","題")+" · "+esc(settingsSummary(info.settings))+"</p>"+
+    (stale?'<div class="notice warn" style="text-align:center">'+
+      P("The host may have closed this room. You can still try to join — if the teacher reopens it, you will walk in.",
+        "主持人可能已關閉這個房間。你仍可嘗試加入，老師重新開啟後你就會進入。")+"</div>":"")+
     reconnectBannerHTML()+
     '<label class="f" for="playerName" style="text-align:left">'+L("Your name","你的名字")+'</label>'+
-    '<div style="display:flex;gap:8px"><input type="text" id="playerName" maxlength="20" placeholder="'+L("e.g. Alex / 小安","例：Alex／小安")+'" value="'+esc(player.name)+'" style="flex:1">'+
+    '<div style="display:flex;gap:8px"><input type="text" id="playerName" maxlength="20" placeholder="'+L("e.g. Alex","例：小安")+'" value="'+esc(player.name)+'" style="flex:1">'+
     '<button class="btn ghost" id="diceName" aria-label="'+L("Random nickname","隨機暱稱")+'">🎲</button></div>'+
     '<label class="f" style="text-align:left">'+L("Choose your character","選你的角色")+"</label>"+
     '<p class="char-group">'+L("Animals","動物")+"</p>"+charGridHTML("animal")+
     '<p class="char-group">'+L("Fruits","水果")+"</p>"+charGridHTML("fruit")+
     dressUpHTML()+
-    '<div class="btnrow"><button class="btn accent big" id="joinRoom"'+(st.connected?"":" disabled")+">▶ "+
-      L("Join the room!","加入房間！")+"</button></div>"+
-    '<p class="small muted">'+P("No login, nothing to install — you will appear in the teacher's lobby right away.","不用登入、不用安裝，你會立刻出現在老師的大廳裡。")+"</p>"+
+    '<div class="btnrow"><button class="btn accent big" id="joinRoom"'+
+      (st.joining?" disabled":"")+">▶ "+
+      (st.joining?L("Joining…","加入中…"):L("Join the room!","加入房間！"))+"</button></div>"+
+    '<p class="small muted">'+P("No login, nothing to install — you will appear in the teacher's lobby right away.",
+                                "不用登入、不用安裝，你會立刻出現在老師的大廳裡。")+"</p>"+
+    '<p class="small muted">'+L("Sync channels connected: ","已連接的同步通道：")+
+      st.brokers+" / "+BROKERS.length+"</p>"+
   "</div></div>";
 }
 function bindStudentJoin(){
   var retry=$("#studentRetry");
   if(retry){
     retry.addEventListener("click",function(){
-      var roomId=liveStudent.roomPeerId;startStudentSession(roomId)});
+      startStudentSession(liveStudent.roomRaw)});
     var pinJoin=$("#pinJoin"),pinInput=$("#pinInput");
-    function joinByPin(){
-      var roomId=normalizeRoomId(pinInput?pinInput.value:"");
-      if(!roomId){toast(L("Type the Game PIN first!","先輸入遊戲 PIN 喔！"));return}
-      startStudentSession(roomId);
+    function joinByCode(){
+      var raw=roomRaw(pinInput?pinInput.value:"");
+      if(raw.length!==12){
+        toast(L("Type the full 12-character room code.",
+                "請輸入完整的 12 碼房間代碼。"));return}
+      startStudentSession(raw);
     }
-    if(pinJoin)pinJoin.addEventListener("click",joinByPin);
+    if(pinJoin)pinJoin.addEventListener("click",joinByCode);
     if(pinInput)pinInput.addEventListener("keydown",function(e){
-      if(e.key==="Enter")joinByPin()});
+      if(e.key==="Enter")joinByCode()});
     return;
   }
   if(!liveStudent.info)return;
   var nameInput=$("#playerName");
-  if(nameInput)nameInput.addEventListener("input",function(e){player.name=e.target.value});
+  if(nameInput)nameInput.addEventListener("input",function(e){
+    player.name=e.target.value});
   var dice=$("#diceName");
   if(dice)dice.addEventListener("click",function(){
-    player.name=NICKNAMES[Math.floor(Math.random()*NICKNAMES.length)]+Math.floor(Math.random()*90+10);
+    player.name=NICKNAMES[Math.floor(Math.random()*NICKNAMES.length)]+
+      Math.floor(Math.random()*90+10);
     $("#playerName").value=player.name;jingle("pop")});
-  function refresh(){render();var inp=$("#playerName");if(inp&&player.name)inp.value=player.name}
+  function refresh(){render();var inp=$("#playerName");
+    if(inp&&player.name)inp.value=player.name}
   $$("[data-char]").forEach(function(b){b.addEventListener("click",function(){
     player.char=b.getAttribute("data-char");ensureAudio();jingle("pop");refresh()})});
   $$("[data-outfit-slot]").forEach(function(b){b.addEventListener("click",function(){
-    player.outfit[b.getAttribute("data-outfit-slot")]=b.getAttribute("data-outfit-value");
+    player.outfit[b.getAttribute("data-outfit-slot")]=
+      b.getAttribute("data-outfit-value");
     ensureAudio();jingle("pop");refresh()})});
   var rnd=$("#randomOutfit"),clr=$("#clearOutfit");
-  if(rnd)rnd.addEventListener("click",function(){player.outfit=randomOutfit();ensureAudio();jingle("pop");refresh()});
-  if(clr)clr.addEventListener("click",function(){player.outfit=defaultOutfit();ensureAudio();jingle("pop");refresh()});
+  if(rnd)rnd.addEventListener("click",function(){
+    player.outfit=randomOutfit();ensureAudio();jingle("pop");refresh()});
+  if(clr)clr.addEventListener("click",function(){
+    player.outfit=defaultOutfit();ensureAudio();jingle("pop");refresh()});
   var join=$("#joinRoom");
   if(join)join.addEventListener("click",function(){
+    var st=liveStudent;
     player.name=($("#playerName").value||"").trim();
-    if(!player.name){toast(L("Type your name first!","先輸入你的名字喔！"));$("#playerName").focus();return}
+    if(!player.name){
+      toast(L("Type your name first!","先輸入你的名字喔！"));
+      $("#playerName").focus();return}
     ensureAudio();
-    if(!liveStudent.connected){toast(L("Still connecting — one moment…","還在連線，稍等一下…"));return}
-    sendConn(liveStudent.conn,{type:"join",playerId:liveStudent.playerId,
-      name:player.name,char:player.char,outfit:player.outfit});
-    join.disabled=true;join.textContent=L("Joining…","加入中…");
+    st.joining=true;st.joinStartedAt=Date.now();
+    sendStudentJoin();
+    if(st.joinTimer)clearInterval(st.joinTimer);
+    /* Keep knocking until the host state lists me — one shared channel
+       is enough, and the host de-duplicates repeat joins. */
+    st.joinTimer=setInterval(function(){
+      if(liveStudent!==st||st.joined||st.ended){
+        clearInterval(st.joinTimer);st.joinTimer=null;return}
+      sendStudentJoin();
+      if(Date.now()-st.joinStartedAt>25000){
+        clearInterval(st.joinTimer);st.joinTimer=null;st.joining=false;
+        toast(L("The host did not answer — the room may have closed. Check with your teacher, then try again.",
+                "主持人沒有回應，房間可能已關閉。請向老師確認後再試一次。"));
+        if(screen==="studentJoin")render();
+      }
+    },2500);
+    render();
   });
 }
 function studentHeadHTML(state){
@@ -2103,19 +2983,34 @@ function viewStudentLive(){
   }
   if(state.phase==="question"&&state.question){
     var q=state.question;
+    var isType=q.type==="type";
     var picked=you.pick>=0?you.pick:st.pendingPick;
-    var answered=picked>=0;
-    var ans=q.options.map(function(text,i){
+    var answered=isType?(you.pick>=0||st.pendingText!=null):picked>=0;
+    var ans=isType?"":q.options.map(function(text,i){
       return '<button class="ans c'+i+(answered&&i!==picked?" dim":"")+(answered&&i===picked?" picked":"")+
         '" data-ans="'+i+'"'+(answered?" disabled":"")+">"+SHAPES[i]+"<span>"+esc(text)+"</span></button>";
     }).join("");
+    var typeBody="";
+    if(isType&&!answered){
+      typeBody='<form id="typeForm" class="card type-form">'+
+       '<label class="f" for="typeInput" style="text-align:center;margin-top:0">✍️ '+
+         L("Type your answer","輸入你的答案")+"</label>"+
+       '<input type="text" id="typeInput" maxlength="80" autocomplete="off" '+
+         'autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" '+
+         'placeholder="'+L("Type here…","在這裡打字…")+'">'+
+       '<button class="btn accent big" type="submit" style="width:100%;margin-top:12px">'+
+         L("Submit answer","送出答案")+"</button>"+
+       '<p class="small muted" style="margin-top:8px">'+
+         P("One answer only — check your spelling before you submit!","只能送出一次，送出前檢查拼字！")+"</p></form>";
+    }
     return head+
      (state.settings.timerOn?'<div class="timerbar" id="sTimerBar"><i id="sTimerFill" style="width:100%"></i></div>'+
        '<p class="small muted" style="text-align:right;font-weight:800"><span id="sTimerNum">'+q.seconds+"</span>s</p>":"")+
      '<div class="card qcard"><p class="qtext">'+esc(q.text)+"</p>"+picHTML(q.image)+"</div>"+
-     '<div class="answers">'+ans+"</div>"+
+     (isType?typeBody:'<div class="answers">'+ans+"</div>")+
      (answered?'<div class="notice info" style="text-align:center"><b>'+
         L("Answer locked in!","答案已送出！")+"</b> "+
+        (isType&&st.pendingText?L("You typed: ","你輸入：")+"<b>"+esc(st.pendingText)+"</b><br>":"")+
         P("Waiting for the host to reveal…","等待主持人公布答案…")+
         ' <span id="studentAnsweredCount">'+state.answeredCount+" / "+state.connectedCount+"</span> "+
         L("answered","已作答")+"</div>"
@@ -2124,7 +3019,8 @@ function viewStudentLive(){
   }
   if(state.phase==="reveal"&&state.question){
     var rq=state.question,result=you.result||{correct:false,earned:0};
-    var correctText=rq.options[rq.correct];
+    var correctText=rq.type==="type"?(rq.accepted||[]).join(" / "):rq.options[rq.correct];
+    var typedText=result.text||st.pendingText||"";
     var rank=state.standings?state.standings.findIndex(function(p){return p.id===you.id})+1:0;
     return head+
      '<div class="card feedback"><div class="big-ico'+(you.streak>=2?" onfire":"")+'">'+charSVG(you.char||player.char,"",you.outfit||player.outfit)+"</div>"+
@@ -2132,6 +3028,10 @@ function viewStudentLive(){
      "<h2>"+(result.correct?L("Correct! 🎉","答對了！🎉"):result.timeout?L("Time’s up! ⏰","時間到！⏰"):L("Not quite!","差一點！"))+"</h2>"+
      (result.correct?'<p class="points-earned">+'+result.earned+" "+L("points","分")+"</p>"
        :'<p class="muted" style="font-size:17px">'+P("The correct answer was:","正確答案是：")+' <b>'+esc(correctText)+"</b></p>")+
+     (rq.type==="type"&&typedText
+       ?'<p class="muted" style="font-size:17px;margin-top:6px">'+L("You typed: ","你輸入：")+"<b>"+esc(typedText)+"</b></p>":"")+
+     (rq.type==="type"&&result.correct&&correctText
+       ?'<p class="muted small" style="margin-top:4px">'+P("Accepted: ","可接受答案：")+esc(correctText)+"</p>":"")+
      '<p class="muted" style="margin-top:8px">'+L("Your score: ","你的分數：")+"<b>"+you.score+"</b>"+
        (rank?" · "+L("Rank #","目前第 ")+rank+L(""," 名"):"")+
        (you.streak>=2?" · "+flameSVG(false)+" "+L("Streak ","連對 ")+you.streak:"")+"</p>"+
@@ -2172,12 +3072,45 @@ function bindStudentLive(){
   var leave=$("#studentLeave");
   if(leave)leave.addEventListener("click",studentLeave);
   if(!state)return;
+  var typeForm=$("#typeForm");
+  if(typeForm){
+    var typeInput=$("#typeInput");
+    if(typeInput){try{typeInput.focus({preventScroll:true})}catch(e){typeInput.focus()}}
+    typeForm.addEventListener("submit",function(e){
+      e.preventDefault();
+      if(!st.state||st.state.phase!=="question")return;
+      if((st.state.you&&st.state.you.pick>=0)||st.pendingText!=null)return;
+      var val=typeInput.value.trim().slice(0,80);
+      if(!val){
+        toast(L("Type an answer first!","先輸入答案喔！"));
+        typeInput.focus();return;
+      }
+      st.pendingText=val;st.pendingPick=0;
+      st.pendingAnswer={idx:st.state.idx,pick:0,text:val};
+      ensureAudio();jingle("pop");
+      sendStudentAnswer();
+      if(st.answerTimer)clearInterval(st.answerTimer);
+      st.answerTimer=setInterval(function(){
+        if(liveStudent!==st||!st.pendingAnswer){
+          clearInterval(st.answerTimer);st.answerTimer=null;return}
+        sendStudentAnswer();
+      },2000);
+      render();
+    });
+  }
   $$("[data-ans]").forEach(function(b){b.addEventListener("click",function(){
     if(!st.state||st.state.phase!=="question")return;
-    if((st.state.you&&st.state.you.pick>=0)||st.pendingPick>=0)return;
+    if((st.state.you&&st.state.you.pick>=0)||st.pendingPick>=0||st.pendingText!=null)return;
     st.pendingPick=parseInt(b.getAttribute("data-ans"),10);
+    st.pendingAnswer={idx:st.state.idx,pick:st.pendingPick};
     ensureAudio();jingle("pop");
-    sendConn(st.conn,{type:"answer",idx:st.state.idx,pick:st.pendingPick});
+    sendStudentAnswer();
+    if(st.answerTimer)clearInterval(st.answerTimer);
+    st.answerTimer=setInterval(function(){
+      if(liveStudent!==st||!st.pendingAnswer){
+        clearInterval(st.answerTimer);st.answerTimer=null;return}
+      sendStudentAnswer();
+    },2000);
     render();
   })});
   if(st.timer){clearInterval(st.timer);st.timer=null}
@@ -2215,8 +3148,16 @@ function bindStudentEnded(){
 }
 /* ============ render dispatcher & init ============ */
 var lastScreen="";
+var HOST_SCREENS={editor:1,hostLobby:1,hostQ:1,hostReveal:1,hostBoard:1,
+  hostPodium:1};
 function render(){
-  var views={home:[viewHome,bindHome],editor:[viewEditor,bindEditor],
+  /* Host studio and host screens sit behind the device login. */
+  if(HOST_SCREENS[screen]&&!hostAuthed){
+    authMode=storedAuth()?"login":"setup";
+    screen="login";
+  }
+  var views={home:[viewHome,bindHome],login:[viewLogin,bindLogin],
+    editor:[viewEditor,bindEditor],
     hostLobby:[viewHostLobby,bindHostLobby],hostQ:[viewHostQ,bindHostQ],
     hostReveal:[viewHostReveal,bindHostReveal],hostBoard:[viewHostBoard,bindHostBoard],
     hostPodium:[viewHostPodium,bindHostPodium],
@@ -2226,6 +3167,7 @@ function render(){
   var pair=views[screen]||views.home;
   $("#app").innerHTML=pair[0]();
   pair[1]();
+  updateAuthUI();
   if(screen!==lastScreen){window.scrollTo(0,0);lastScreen=screen}
 }
 function hostScreenForPhase(){
@@ -2233,50 +3175,62 @@ function hostScreenForPhase(){
   return {lobby:"hostLobby",question:"hostQ",reveal:"hostReveal",
     board:"hostBoard",podium:"hostPodium"}[liveHost.phase]||"hostLobby";
 }
-function loadFromHash(){
-  var m=window.location.hash.match(/#join=([A-Za-z0-9_-]+)/);
-  if(!m){
-    /* Hash cleared (e.g. Back): if this tab is hosting, restore the host
-       screen — the room peer stays alive the whole time. */
+function roomCodeFromUrl(){
+  try{
+    var q=new URLSearchParams(window.location.search);
+    var code=q.get("room")||q.get("join")||"";
+    if(!code){
+      var m=window.location.hash.match(/#join=([A-Za-z0-9_-]+)/);
+      if(m)code=m[1];
+    }
+    var raw=roomRaw(code);
+    return raw.length===12?raw:"";
+  }catch(e){return ""}
+}
+function loadFromUrl(){
+  var raw=roomCodeFromUrl();
+  if(!raw){
+    /* Link cleared (e.g. Back): if this tab is hosting, restore the
+       host screen — the room stays alive the whole time. */
     if(liveHost&&!liveHost.ended&&screen.indexOf("student")===0){
       screen=hostScreenForPhase();render();return true;
     }
-    if(liveStudent&&!liveStudent.joined&&screen==="studentJoin"){
-      var st=liveStudent;st.ended="left";
-      if(st.reconnectTimer)clearTimeout(st.reconnectTimer);
-      if(st.dialTimer)clearTimeout(st.dialTimer);
-      if(st.pingTimer)clearInterval(st.pingTimer);
-      try{if(st.conn)st.conn.close()}catch(e){}
-      try{if(st.peer)st.peer.destroy()}catch(e){}
-      liveStudent=null;stopLiveTimers();
-      screen="home";render();return true;
-    }
     return false;
   }
-  var roomId=normalizeRoomId(m[1]); /* any case, with or without prefix */
-  if(!roomId)return false;
   if(liveHost&&!liveHost.ended){
-    /* Same-tab student link would hijack the host UI while the room peer
+    /* Same-tab student link would hijack the host UI while the room
        runs hidden. Block it and keep the host screen in front. */
     toast(L("This tab is hosting the room — open the student link on a phone or in a different tab, and keep this host tab open.",
             "這個分頁正在主持房間——請在手機或另一個分頁開啟學生連結，並保持這個主持分頁開啟。"));
-    try{history.replaceState(null,"","#")}catch(e){}
+    try{history.replaceState(null,"",window.location.pathname)}catch(e){}
     if(screen.indexOf("student")===0){screen=hostScreenForPhase();render()}
     return true;
   }
-  if(liveStudent&&liveStudent.roomPeerId===roomId&&!liveStudent.ended)return true;
-  startStudentSession(roomId);
+  if(liveStudent&&liveStudent.roomRaw===raw&&!liveStudent.ended)return true;
+  startStudentSession(raw);
   return true;
 }
-window.addEventListener("hashchange",loadFromHash);
+window.addEventListener("hashchange",loadFromUrl);
 window.addEventListener("beforeunload",function(){
-  if(liveHost){
-    Object.keys(liveHost.conns).forEach(function(k){
-      sendConn(liveHost.conns[k],{type:"ended"})});
+  if(liveHost&&liveHost.pool){
+    liveHost.pool.publish(stateTopic(liveHost.roomCode),
+      {type:"ended",mid:makeMid("ended")},false);
+    liveHost.pool.publish(stateTopic(liveHost.roomCode),"",true);
   }
 });
-$$("[data-lang]").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-lang")===LANG)});
-if(!loadFromHash())render();
+$("#logoutBtn").addEventListener("click",hostLogout);
+/* init: language (English default), host session, then room link or home */
+document.documentElement.lang=LANG==="zh"?"zh-Hant":"en";
+$$("[data-lang]").forEach(function(b){
+  b.classList.toggle("on",b.getAttribute("data-lang")===LANG)});
+var brandTitleEl=$("#brandTitle"),brandSubEl=$("#brandSub");
+if(brandTitleEl)brandTitleEl.textContent=L("Quiz Game","測驗遊戲");
+if(brandSubEl)brandSubEl.textContent=
+  L("English Vocab Challenge","英文單字大挑戰");
+restoreHostSession();
+updateAuthUI();
+updateConnPill();
+if(!loadFromUrl())render();
 
 </script>
 </body>
