@@ -470,7 +470,26 @@ var liveHost=null;
 var liveStudent=null;
 var roomCreating=false;
 var roomError="";
-var hostedBaseUrl=""; /* host pastes their GitHub Pages address in the editor */
+var hostedBaseUrl=detectHostedBaseUrl(); /* auto-filled from the page address when hosted online */
+function detectHostedBaseUrl(){
+  try{
+    var u=new URL(window.location.href);
+    if(!/^https?:$/.test(u.protocol))return savedHostedBaseUrl();
+    var h=u.hostname.toLowerCase();
+    /* A local address or the Muse link cannot be scanned by student
+       phones into a plain browser, so never auto-fill those. */
+    if(h==="localhost"||h==="127.0.0.1"||h==="::1"||h==="muse.ai"||/\.muse\.ai$/.test(h))return savedHostedBaseUrl();
+    u.hash="";
+    ["play","quiz","code","join"].forEach(function(k){u.searchParams.delete(k)});
+    return u.toString().replace(/\?$/,"");
+  }catch(e){return savedHostedBaseUrl()}
+}
+function savedHostedBaseUrl(){
+  try{return normalizeBaseUrl(window.localStorage.getItem("ecamHostedBaseUrl")||"")}catch(e){return ""}
+}
+function rememberHostedBaseUrl(base){
+  try{if(base)window.localStorage.setItem("ecamHostedBaseUrl",base)}catch(e){}
+}
 function normalizeQuiz(q){
   if(!q||typeof q!=="object")throw new Error("bad quiz");
   q.title=String(q.title||"ECAM Quiz");q.subtitle=String(q.subtitle||"");
@@ -987,7 +1006,7 @@ function viewEditor(){
     '<label class="f" for="hostedBaseUrl">'+L("Hosted page link — where students open this game (e.g. your GitHub Pages address)","已上傳的頁面連結 — 學生開啟遊戲的地方（例如你的 GitHub Pages 網址）")+'</label>'+
     '<input type="url" id="hostedBaseUrl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-name.github.io/ecam-quiz/" value="'+esc(hostedBaseUrl||"")+'">'+
     '<p class="small muted" style="margin-top:6px">'+
-      P("Paste the address where this file lives online (your GitHub Pages link). The QR code and student link are built from it, so students land on this game in their browser.","貼上這個檔案在網路上的網址（你的 GitHub Pages 連結）。QR code 和學生連結會用它產生，學生掃碼後直接在瀏覽器進入遊戲。")+"</p>"+
+      P("When you open this game from your GitHub Pages address, this fills in automatically — just create the room. Only paste an address if this box is blank or wrong.","從你的 GitHub Pages 網址開啟這個遊戲時，這裡會自動填好——直接建立房間即可。只有空白或錯誤時才需要貼上網址。")+"</p>"+
     (roomError?'<div class="notice err">'+esc(roomError)+"</div>":"")+
     '<div class="btnrow"><button class="btn pink big" id="createRoom"'+(roomCreating?" disabled":"")+">"+
       (roomCreating?L("Creating room…","正在建立房間…"):L("▶ Create room & QR code","▶ 建立房間與 QR code"))+"</button></div>"+
@@ -1052,7 +1071,7 @@ function bindEditor(){
   var addOpt=$("#addOpt"),delOpt=$("#delOpt");
   if(addOpt)addOpt.addEventListener("click",function(){q.options.push("");render()});
   if(delOpt)delOpt.addEventListener("click",function(){q.options.pop();q.correct=Math.min(q.correct,q.options.length-1);render()});
-  $("#hostedBaseUrl").addEventListener("input",function(e){hostedBaseUrl=e.target.value.trim()});
+  $("#hostedBaseUrl").addEventListener("input",function(e){hostedBaseUrl=e.target.value.trim();rememberHostedBaseUrl(normalizeBaseUrl(hostedBaseUrl))});
   $("#createRoom").addEventListener("click",function(){
     var errs=validateQuiz(quiz);showEditorErrors(errs);if(errs.length)return;
     var base=normalizeBaseUrl($("#hostedBaseUrl").value);
@@ -1061,7 +1080,7 @@ function bindEditor(){
                   "請先填入已上傳的頁面連結（例如 GitHub Pages 網址）——QR code 必須指向學生開得了的地方，本機檔案沒辦法被掃碼。");
       render();return;
     }
-    hostedBaseUrl=base;roomError="";ensureAudio();createLiveRoom(base);
+    hostedBaseUrl=base;rememberHostedBaseUrl(base);roomError="";ensureAudio();createLiveRoom(base);
   });
   $("#exportQuiz").addEventListener("click",function(){
     download((quiz.title||"ecam-quiz").replace(/[^\w\u4e00-\u9fff-]+/g,"-")+".json",JSON.stringify(quiz,null,2),"application/json");
