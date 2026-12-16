@@ -227,10 +227,10 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 .board-row svg.av{width:44px;height:44px;flex:none}
 .board-row .nm{flex:1;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board-row .sc{font-family:var(--font-display);font-weight:800;font-size:19px}
-.lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 10px;margin-top:18px;width:100%}
-.lobby-p{text-align:center;min-width:0}
-.lobby-p svg{width:62px;height:62px}
-.lobby-p span{display:block;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lobby-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:16px;width:100%}
+.lobby-p{text-align:center;min-width:0;background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:14px 6px 10px}
+.lobby-p svg{width:56px;height:56px}
+.lobby-p span{display:block;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:30px auto 6px;max-width:620px}
 .pod{flex:1;text-align:center;max-width:190px}
 .pod svg.av{width:84px;height:84px}
@@ -255,8 +255,12 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);
   background:var(--purple-x);color:#fff;font-weight:800;padding:13px 22px;border-radius:18px;z-index:95;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.section-head{margin:30px 0 4px}
+html{scroll-padding-top:104px}
+.section-head{margin:22px 0 4px;scroll-margin-top:104px}
 .section-head h2{font-size:clamp(26px,4.5vw,36px)}
+.lobby-head{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-top:18px}
+.lobby-head h2{font-size:clamp(24px,3.6vw,32px)}
+.lobby-head p{font-size:14px;line-height:1.45;min-width:0;overflow-wrap:anywhere}
 .backlink{background:none;border:0;font-weight:900;color:var(--purple);padding:10px 6px;font-size:15.5px}
 @media (prefers-color-scheme:dark){.backlink{color:#d6bcff}}
 
@@ -285,25 +289,32 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 @media(max-width:820px){.host-grid{grid-template-columns:1fr}}
 .pin-big{font-family:var(--font-display);font-size:34px;font-weight:800;letter-spacing:.14em;margin:14px 0 2px;color:var(--purple-d)}
 @media (prefers-color-scheme:dark){.pin-big{color:#d6bcff}}
-/* Kahoot-style lobby: join bar on top, participants below full width */
-.joinbar{display:grid;grid-template-columns:264px minmax(0,1fr) 248px;gap:20px;align-items:center;margin-top:16px}
-.joinbar-qr{text-align:center}
+/* Kahoot-style lobby: join bar on top, participants below full width.
+   Room code sizes to its own column (cqw) so it can never overlap the
+   participant count beside it, at any width. */
+.joinbar{display:grid;grid-template-columns:216px minmax(0,1fr) 224px;gap:18px;align-items:start;margin-top:14px}
+.joinbar-qr{text-align:center;min-width:0}
 .joinbar-qr .qrbox{padding:10px}
-.joinbar-qr .qrbox svg{width:min(228px,68vw)}
-.joinbar-main{min-width:0;text-align:left}
-.join-label{font-weight:900;font-size:15px;color:var(--muted)}
-.join-url{font-family:var(--font-display);font-weight:800;font-size:clamp(19px,3.2vw,28px);line-height:1.25;word-break:break-all;margin:2px 0 12px}
-.pin-huge{font-family:var(--font-display);font-weight:800;font-size:clamp(27px,8.6vw,58px);letter-spacing:.04em;white-space:nowrap;line-height:1.05;color:var(--purple-d)}
+.joinbar-qr .qrbox svg{width:min(192px,62vw)}
+.joinbar-main{min-width:0;text-align:left;container-type:inline-size}
+.join-label{font-weight:900;font-size:14px;color:var(--muted)}
+.join-url{font-family:var(--font-display);font-weight:800;font-size:clamp(16px,2.1vw,21px);font-size:clamp(16px,5.2cqw,21px);line-height:1.3;overflow-wrap:anywhere;margin:2px 0 12px}
+.pin-huge{font-family:var(--font-display);font-weight:800;font-size:clamp(23px,3.4vw,37px);font-size:clamp(22px,9cqw,37px);letter-spacing:.03em;white-space:nowrap;max-width:100%;line-height:1.1;color:var(--purple-d)}
 @media (prefers-color-scheme:dark){.pin-huge{color:#fff}}
-.joinbar-start{text-align:center}
-.joinbar-start .count-big{font-family:var(--font-display);font-size:44px;font-weight:800;line-height:1}
+.joinbar-main .btnrow .btn{flex:1 1 150px}
+.joinbar-start{text-align:center;min-width:0;background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:18px 14px}
+.joinbar-start .count-big{font-family:var(--font-display);font-size:42px;font-weight:800;line-height:1}
+.joinbar-start .join-label{margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
 .joinbar-start .btn{width:100%;margin-top:12px}
 .participants-card{margin-top:16px;text-align:center}
-.room-status{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card2)}
+.participants-head{display:flex;align-items:center;justify-content:center;gap:8px 14px;flex-wrap:wrap}
+.participants-head h2{margin:0}
+.participants-head p{width:100%}
+.room-status{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;line-height:1.4;text-align:left;max-width:100%;border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card2)}
 .room-status .dot{width:11px;height:11px;border-radius:50%;background:#22c55e;flex:none}
 .room-status.warn .dot{background:#f59e0b}
-@media(max-width:900px){.joinbar{grid-template-columns:220px minmax(0,1fr)}.joinbar-start{grid-column:1/-1}}
-@media(max-width:620px){.joinbar{grid-template-columns:1fr;text-align:center}.joinbar-main{text-align:center}.joinbar-qr .qrbox{max-width:248px;margin:0 auto}}
+@media(max-width:760px){.joinbar{grid-template-columns:200px minmax(0,1fr)}.joinbar-start{grid-column:1/-1;max-width:440px;width:100%;margin:0 auto}}
+@media(max-width:560px){.joinbar{grid-template-columns:1fr}.joinbar-main{text-align:center}.joinbar-main label.f{text-align:center!important}.room-status{text-align:center}.joinbar-qr .qrbox{max-width:220px;margin:0 auto}}
 .conn-attempts{height:12px;background:var(--card2);border:2px solid var(--line);border-radius:999px;overflow:hidden;max-width:360px;margin:14px auto 4px}
 .conn-attempts i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--pink));transition:width .4s}
 .pin-join-row{display:flex;gap:10px;max-width:460px;margin:12px auto 0}
@@ -311,10 +322,10 @@ code.payload{display:block;word-break:break-all;background:var(--card2);border:2
 .pin-join-row .btn{flex:none}
 .lobby-p{position:relative}
 .lobby-p.offline{opacity:.45}
-.lobby-p .status-dot{position:absolute;top:2px;right:8px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--card)}
+.lobby-p .status-dot{position:absolute;top:8px;right:8px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--card);margin:0}
 .offline-tag{font-size:11px;font-weight:900;color:var(--bad);background:#ffe9e7;border-radius:999px;padding:1px 7px;white-space:nowrap}
 @media (prefers-color-scheme:dark){.offline-tag{background:#571b14;color:#ffc9c2}}
-.kick-btn{position:absolute;top:-4px;left:2px;width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--muted);font-weight:900;font-size:13px;line-height:1;padding:0}
+.kick-btn{position:absolute;top:6px;left:6px;width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--muted);font-weight:900;font-size:13px;line-height:1;padding:0}
 .waiting-box{border:3px dashed var(--line);border-radius:20px;padding:26px 18px;margin-top:16px;background:var(--card2)}
 .pulse-char{animation:bob 2.2s ease-in-out infinite}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px}
@@ -2351,7 +2362,7 @@ function viewHostLobby(){
   var joined=players.length,online=connectedCount(liveHost);
   var joinAt=String(liveHost.baseUrl||"").replace(/^https?:\/\//i,"");
   var roomOnline=(liveHost.brokers||0)>0;
-  return '<div class="section-head"><h2>'+L("Live room lobby","即時房間大廳")+'</h2><p class="muted"><b>'+esc(liveHost.quiz.title)+"</b> · "+
+  return '<div class="section-head lobby-head"><h2>'+L("Live room lobby","即時房間大廳")+'</h2><p class="muted"><b>'+esc(liveHost.quiz.title)+"</b> · "+
     liveHost.questions.length+" "+L("questions","題")+" · "+esc(settingsSummary(liveHost.settings))+"</p></div>"+
   /* Kahoot-style join bar: small QR + join address + big room code on top */
   '<div class="card joinbar">'+
@@ -2362,7 +2373,7 @@ function viewHostLobby(){
    "</div>"+
    '<div class="joinbar-main">'+
      '<p class="join-label">'+L("Join at","加入網址")+"</p>"+
-     '<p class="join-url">'+esc(joinAt)+"</p>"+
+     '<p class="join-url">'+esc(joinAt).replace(/\//g,"/<wbr>").replace(/-/g,"-<wbr>")+"</p>"+
      '<p class="join-label">'+L("Room code","房間代碼")+"</p>"+
      '<p class="pin-huge">'+esc(liveHost.pin)+"</p>"+
      '<p style="margin-top:10px"><span class="room-status'+(roomOnline?"":" warn")+'"><span class="dot"></span>'+
@@ -2385,15 +2396,15 @@ function viewHostLobby(){
   "</div>"+
   /* participants below, full width */
   '<div class="card participants-card">'+
-    "<h2>"+L("Participants","參加者")+' <span class="pill">'+joined+"</span></h2>"+
-    '<p class="muted small">'+P("Students appear here live as they scan and join.","學生掃碼加入後會即時出現在這裡。")+"</p>"+
+    '<div class="participants-head"><h2>'+L("Participants","參加者")+'</h2><span class="pill">'+joined+" / "+MAX_PLAYERS+"</span>"+
+    '<p class="muted small">'+P("Students appear here live as they scan and join.","學生掃碼加入後會即時出現在這裡。")+"</p></div>"+
     (liveHost.syncError?'<div class="notice err" style="text-align:left">'+
       P("The sync relay is unreachable right now, so students cannot join yet. Check this device's internet (or switch network) — it keeps retrying by itself, and this message disappears once connected.",
         "目前連不上同步中繼，學生還無法加入。請檢查這台裝置的網路（或換個網路）——系統會自動重試，連上後這個提示會消失。")+
       '<div class="btnrow"><button class="btn" id="retrySync">'+L("Retry now","立即重試")+"</button></div></div>":"")+
     (joined?'<div class="lobby-grid">'+players.map(function(p){
        return '<div class="lobby-p'+(p.connected?"":" offline")+'">'+charSVG(p.char,"",p.outfit)+
-         "<span>"+esc(p.name)+"</span>"+
+         '<span title="'+esc(p.name)+'">'+esc(p.name)+"</span>"+
          (p.connected?'<span class="status-dot on" title="online"></span>'
                      :'<span class="offline-tag">'+L("offline","離線")+"</span>")+
          '<button class="kick-btn" data-kick="'+esc(p.id)+'" aria-label="'+L("Remove ","移除 ")+esc(p.name)+'">✕</button></div>';
