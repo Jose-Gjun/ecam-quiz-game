@@ -390,6 +390,45 @@ html{scroll-padding-top:104px}
 .pack-btn .pack-desc{color:var(--muted);font-size:13.5px;line-height:1.45}
 .pack-btn .pack-count{margin-top:auto;font-weight:900;color:var(--purple);font-size:13.5px}
 @media (prefers-color-scheme:dark){.pack-btn .pack-count{color:#d6bcff}}
+
+/* bilingual questions: English first, Chinese below — never same line */
+.qzh{display:block;margin-top:10px;font-size:clamp(16px,2.6vw,22px);font-weight:700;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.ans-text{display:block;flex:1;min-width:0;overflow-wrap:anywhere}
+.ans-en{display:block;overflow-wrap:anywhere}
+.ans-zh{display:block;margin-top:4px;font-size:.72em;font-weight:700;opacity:.88;line-height:1.4;overflow-wrap:anywhere}
+.hint-btn{margin-top:14px;border:2px dashed var(--purple);background:var(--card2);color:var(--purple);
+  border-radius:999px;padding:9px 20px;font-weight:900;font-size:15px;min-height:44px}
+@media (prefers-color-scheme:dark){.hint-btn{color:#d6bcff}}
+.count-zh{display:block;font-size:13px;color:var(--muted);font-weight:700;line-height:1.4}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+@media(max-width:640px){.grid3{grid-template-columns:1fr}}
+.opt-row{align-items:flex-start}
+.opt-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+.opt-fields input[type=text]{width:100%}
+.opt-zh{font-size:14.5px}
+.spark{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-4px;filter:drop-shadow(0 0 4px rgba(245,166,35,.8))}
+.flame.mega{width:34px;height:34px}
+.streak-pill.mega{font-size:16px;padding:9px 18px}
+.spark-pill{border-color:var(--accent)!important;background:linear-gradient(135deg,#fff8e6,#ffedbe)!important;color:#7a5200!important}
+@media (prefers-color-scheme:dark){.spark-pill{background:linear-gradient(135deg,#4a3405,#5c4305)!important;color:#ffe1a8!important}}
+.spark-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:14px auto 2px;padding:10px 18px;max-width:680px;border-radius:999px;border:2px solid var(--accent);background:linear-gradient(135deg,#fff8e6,#ffedbe);font-size:17px;font-weight:900;color:#7a5200}
+@media (prefers-color-scheme:dark){.spark-banner{background:linear-gradient(135deg,#4a3405,#5c4305);color:#ffe1a8}}
+.board-row .streak-n.spark-n{color:#b97a08}
+.reading-count{font-family:var(--font-display);font-size:clamp(56px,12vw,92px);font-weight:800;line-height:1;color:var(--purple);margin:10px 0 2px}
+@media (prefers-color-scheme:dark){.reading-count{color:#d6bcff}}
+.reading-hidden{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:560px){.reading-hidden{grid-template-columns:1fr}}
+.reading-hidden .ans{justify-content:center;opacity:.55}
+.paused-banner{margin-top:14px;text-align:center;background:#fff4e0;color:#6b4400;border:2px solid #f5c66b;border-radius:16px;padding:14px 16px;font-weight:900;font-size:18px}
+@media (prefers-color-scheme:dark){.paused-banner{background:#4a3405;color:#ffe1a8}}
+.project-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:11px 13px;margin-top:9px}
+.project-row .pmeta{flex:1;min-width:170px}
+.project-row .pmeta b{display:block;font-size:15.5px;overflow-wrap:anywhere}
+.project-row .btn{padding:9px 15px;font-size:14.5px}
+.preview-phone{max-width:430px;margin:16px auto 0;border:3px solid var(--line);border-radius:34px;padding:20px 16px 24px;background:linear-gradient(160deg,var(--bg),var(--bg2));box-shadow:var(--shadow)}
+.preview-phone .answers{grid-template-columns:1fr}
+body.reduce-motion *,body.reduce-motion *::before,body.reduce-motion *::after{animation:none!important;transition:none!important}
+.qcard .qtext{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -563,8 +602,22 @@ function flameSVG(big){
    '<path class="fl-inner" d="M12 9c.4 1.9-.5 2.9-1.4 3.9-.7.9-1.3 1.8-1.3 3a2.9 2.9 0 0 0 2.9 2.9 3 3 0 0 0 3-3c0-1-.4-1.9-1-2.7-.2.6-.5 1.1-1 1.5.2-2-.3-4.1-1.2-5.6Z" fill="#facc15"/>'+
    '<ellipse class="fl-core" cx="12.1" cy="16.7" rx="1.15" ry="1.7" fill="#fff7cc"/></svg>';
 }
+function sparkSVG(){
+  return '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true">'+
+   '<path d="M12 1.5 14.2 8.2 21 6.5 15.8 11 20.5 16.5 13.9 14.6 12 22.5 10.1 14.6 3.5 16.5 8.2 11 3 6.5 9.8 8.2Z" fill="#f5a623"/>'+
+   '<circle cx="12" cy="11.6" r="2.1" fill="#fff3c4"/></svg>';
+}
+/* Streaks are visual only — no bonus points. 2 = spark, fire starts at
+   3, bigger flame at 5. The burning name is for the student's own
+   screen only; leaderboards show a plain name + flame/spark icon. */
 function fireNameHTML(name,streak){
-  return streak>=2?'<span class="name-fire">'+esc(name)+"</span>":esc(name);
+  return streak>=3?'<span class="name-fire">'+esc(name)+"</span>":esc(name);
+}
+function streakIconHTML(streak){
+  if(streak>=5)return '<svg class="flame mega" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6c.7 3.4-.8 5.2-2.3 7C8.1 10.5 6.8 12.2 6.8 14.8A5.4 5.4 0 0 0 12.2 20.2a5.5 5.5 0 0 0 5.4-5.5c0-1.8-.8-3.2-1.7-4.6-.3 1.1-1 1.9-1.9 2.5.5-3.6-.5-7.5-2-11Z" fill="#f97316"/><path class="fl-inner" d="M12 9c.4 1.9-.5 2.9-1.4 3.9-.7.9-1.3 1.8-1.3 3a2.9 2.9 0 0 0 2.9 2.9 3 3 0 0 0 3-3c0-1-.4-1.9-1-2.7-.2.6-.5 1.1-1 1.5.2-2-.3-4.1-1.2-5.6Z" fill="#facc15"/><ellipse class="fl-core" cx="12.1" cy="16.7" rx="1.15" ry="1.7" fill="#fff7cc"/></svg>';
+  if(streak>=3)return flameSVG(false);
+  if(streak===2)return sparkSVG();
+  return "";
 }
 var SHAPES=[
  '<svg class="shape" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,4 24.5,15.5 36.5,16 27,23.5 30.5,35.5 20,28.5 9.5,35.5 13,23.5 3.5,16 15.5,15.5" fill="currentColor"/></svg>',
@@ -577,7 +630,9 @@ function picHTML(image){
   return '<img class="qimg" src="'+esc(image)+'" alt="">';
 }
 /* ============ quiz data ============ */
-function defaultSettings(){return {timerOn:true,seconds:20,speedPoints:true,leaderboard:true,music:true,shuffleQ:false,shuffleA:true}}
+function defaultSettings(){return {timerOn:true,seconds:20,speedPoints:true,leaderboard:true,
+  music:true,sfx:true,shuffleQ:false,shuffleA:true,
+  translationMode:"hint",readingCountdown:true,reduceMotion:false}}
 /* Default question packs: English Level 1-3 (CEFR A1, A2, B1) and Math,
    10 questions each, no History. Interactive mix of vocab meaning,
    fill-in-the-sentence and everyday conversation; picture-free, four
@@ -649,74 +704,126 @@ function isTypedCorrect(typed,accepted,closeSpelling){
     return editDistanceAtMost1(tc,ac)||editDistanceAtMost1(t,a);
   });
 }
-function packQ(text,options,correct){
-  return {text:text,image:"",type:"mc",options:options,correct:correct,
-    accepted:[options[correct]],closeSpelling:true,points:1000,seconds:0};
+function packQ(text,textZh,options,optionsZh,correct){
+  return {text:text,textZh:textZh||"",image:"",type:"mc",options:options,
+    optionsZh:optionsZh||options.map(function(){return ""}),correct:correct,
+    accepted:[options[correct]],answerZh:(optionsZh&&optionsZh[correct])||"",
+    closeSpelling:true,points:1000,seconds:0};
 }
 var QUESTION_PACKS=[
  {id:"en1",badge:"CEFR A1",
   nameEn:"English Level 1",nameZh:"英文 Level 1",
-  descEn:"Simple everyday English",descZh:"簡單日常英文",
+  descEn:"Simple everyday English · Chinese shown",descZh:"簡單日常英文 · 顯示中文翻譯",
   title:"English Level 1 · CEFR A1",subtitle:"Everyday English — 10 questions",
   questions:[
-   packQ("She ___ a teacher.",["are","is","am","be"],1),
-   packQ('What does "hungry" mean?',["tired","thirsty","wanting food","happy"],2),
-   packQ('"___ you like coffee?" "Yes, I do."',["Do","Does","Is","Are"],0),
-   packQ("Where do you buy bread?",["at a library","at a hospital","at an airport","at a bakery"],3),
-   packQ("I ___ to school by bus every day.",["goes","go","going","went"],1),
-   packQ('What is the opposite of "big"?',["small","long","hot","new"],0),
-   packQ('"How much is this shirt?"',["I'm fine, thanks.","At seven o'clock.","It's twenty dollars.","Yes, please."],2),
-   packQ("Which sentence is correct?",["She have a cat.","She haves a cat.","She is have a cat.","She has a cat."],3),
-   packQ('"It\'s half past seven" means…',["7:30","7:15","6:30","7:45"],0),
-   packQ("Can you ___ me, please? I don't understand.",["listen","say","help","watch"],2)
+   packQ("She ___ a teacher.","她是一位老師。",
+     ["are","is","am","be"],["是（you／複數用）","是（he／she／it 用）","是（I 用）","是（原形）"],1),
+   packQ('What does "hungry" mean?',"「hungry」是什麼意思？",
+     ["tired","thirsty","wanting food","happy"],["累的","口渴的","想吃東西的","開心的"],2),
+   packQ('"___ you like coffee?" "Yes, I do."',"「你喜歡咖啡嗎？」「是的，我喜歡。」",
+     ["Do","Does","Is","Are"],["助動詞（you 用）","助動詞（he／she 用）","是","是（you 用）"],0),
+   packQ("Where do you buy bread?","你在哪裡買麵包？",
+     ["at a library","at a hospital","at an airport","at a bakery"],
+     ["在圖書館","在醫院","在機場","在麵包店"],3),
+   packQ("I ___ to school by bus every day.","我每天搭公車去學校。",
+     ["goes","go","going","went"],["去（he／she 用）","去","正在去","去了（過去式）"],1),
+   packQ('What is the opposite of "big"?',"「big」的相反詞是什麼？",
+     ["small","long","hot","new"],["小的","長的","熱的","新的"],0),
+   packQ('"How much is this shirt?"',"「這件襯衫多少錢？」",
+     ["I'm fine, thanks.","At seven o'clock.","It's twenty dollars.","Yes, please."],
+     ["我很好，謝謝。","在七點。","二十元。","好的，麻煩了。"],2),
+   packQ("Which sentence is correct?","哪一句是正確的？",
+     ["She have a cat.","She haves a cat.","She is have a cat.","She has a cat."],
+     ["她有一隻貓。","她有一隻貓。","她有一隻貓。","她有一隻貓。"],3),
+   packQ('"It\'s half past seven" means…',"「七點半」是幾點？",
+     ["7:30","7:15","6:30","7:45"],["","","",""],0),
+   packQ("Can you ___ me, please? I don't understand.","你可以幫我嗎？我聽不懂。",
+     ["listen","say","help","watch"],["聽","說","幫助","看"],2)
   ]},
  {id:"en2",badge:"CEFR A2",
   nameEn:"English Level 2",nameZh:"英文 Level 2",
-  descEn:"Past, plans and comparisons",descZh:"過去式、計畫與比較級",
+  descEn:"Past, plans and comparisons · tap for Chinese",descZh:"過去式、計畫與比較級 · 點開中文提示",
   title:"English Level 2 · CEFR A2",subtitle:"Past, plans and everyday life — 10 questions",
   questions:[
-   packQ("Yesterday we ___ to the night market.",["go","goes","went","going"],2),
-   packQ('What does "borrow" mean?',["take something and return it later","buy something forever","give something as a gift","lose something"],0),
-   packQ("Taipei 101 is ___ than most buildings in the city.",["tall","tallest","more tall","taller"],3),
-   packQ('"I have a headache." What is good advice?',["You should run very fast.","You should rest and drink some water.","You should not sleep tonight.","You should work all night."],1),
-   packQ("There isn't ___ milk left in the fridge.",["some","many","any","a"],2),
-   packQ("She is going to ___ her friend tomorrow.",["visit","visits","visited","visiting"],0),
-   packQ("Please ___ the light. It's too dark in here.",["switch off","switch on","close","open"],1),
-   packQ("Which sentence is correct?",["He cooking when I called.","He was cook when I called.","He were cooking when I called.","He was cooking when I called."],3),
-   packQ('"How often do you exercise?"',["Twice a week.","At the gym.","With my friend.","Very strong."],0),
-   packQ('What does "usually" mean?',["never","only once","most of the time","right now"],2)
+   packQ("Yesterday we ___ to the night market.","昨天我們去了夜市。",
+     ["go","goes","went","going"],["去（現在式）","去（he／she 用）","去了（過去式）","正在去"],2),
+   packQ('What does "borrow" mean?',"「borrow」是什麼意思？",
+     ["take something and return it later","buy something forever","give something as a gift","lose something"],
+     ["借來，之後要還","買下來，永遠擁有","把東西當禮物送人","弄丟東西"],0),
+   packQ("Taipei 101 is ___ than most buildings in the city.","台北101比市內大多數建築物更高。",
+     ["tall","tallest","more tall","taller"],["高的","最高的","更高的","更高的"],3),
+   packQ('"I have a headache." What is good advice?',"「我頭痛。」什麼建議比較好？",
+     ["You should run very fast.","You should rest and drink some water.","You should not sleep tonight.","You should work all night."],
+     ["你應該跑很快。","你應該休息並喝水。","你今晚不應該睡覺。","你應該整晚工作。"],1),
+   packQ("There isn't ___ milk left in the fridge.","冰箱裡沒有牛奶了。",
+     ["some","many","any","a"],["一些","很多","任何","一個"],2),
+   packQ("She is going to ___ her friend tomorrow.","她明天要去拜訪她的朋友。",
+     ["visit","visits","visited","visiting"],["拜訪","拜訪（he／she 用）","拜訪了","正在拜訪"],0),
+   packQ("Please ___ the light. It's too dark in here.","請開燈，這裡太暗了。",
+     ["switch off","switch on","close","open"],["關掉","打開（電器）","關上","打開（門窗）"],1),
+   packQ("Which sentence is correct?","哪一句是正確的？",
+     ["He cooking when I called.","He was cook when I called.","He were cooking when I called.","He was cooking when I called."],
+     ["我打電話時，他正在煮飯。","我打電話時，他正在煮飯。","我打電話時，他正在煮飯。","我打電話時，他正在煮飯。"],3),
+   packQ('"How often do you exercise?"',"「你多久運動一次？」",
+     ["Twice a week.","At the gym.","With my friend.","Very strong."],
+     ["一週兩次。","在健身房。","和我的朋友。","非常強壯。"],0),
+   packQ('What does "usually" mean?',"「usually」是什麼意思？",
+     ["never","only once","most of the time","right now"],
+     ["從不","只有一次","大多數時候","現在"],2)
   ]},
  {id:"en3",badge:"CEFR B1",
   nameEn:"English Level 3",nameZh:"英文 Level 3",
-  descEn:"Grammar in real-life situations",descZh:"真實情境中的文法運用",
+  descEn:"Grammar in real-life situations · tap for Chinese",descZh:"真實情境中的文法運用 · 點開中文提示",
   title:"English Level 3 · CEFR B1",subtitle:"Real-life English and grammar in use — 10 questions",
   questions:[
-   packQ("I have ___ finished my homework, so I can relax now.",["already","yet","ever","still"],0),
-   packQ("If it rains tomorrow, we ___ at home.",["would stayed","stays","stayed","will stay"],3),
-   packQ("This bridge ___ in 1999.",["builds","was built","has build","building"],1),
-   packQ('What does "essential" mean?',["easy to forget","not needed","very important","very expensive"],2),
-   packQ("She suggested ___ a short break.",["taking","to take","take","takes"],0),
-   packQ("The man ___ lives next door is a doctor.",["which","where","whom","who"],3),
-   packQ('"I\'ve been working here since 2021" means…',["I stopped working here in 2021.","I started in 2021 and still work here.","I will start working here in 2021.","I only worked here during 2021."],1),
-   packQ('"Although she was tired, she finished the report" means…',["She finished it even though she was tired.","She didn\'t finish it because she was tired.","She finished it because she slept well.","She was not tired at all."],0),
-   packQ("Can you look ___ my cat and feed her while I'm away?",["for","up","after","into"],2),
-   packQ('"Would you mind if I opened the window?" Which reply means "Yes, that\'s fine"?',["I'd rather you didn't.","Not at all. Go ahead.","Yes, I mind.","Please don't."],1)
+   packQ("I have ___ finished my homework, so I can relax now.","我已經完成作業了，所以現在可以放鬆。",
+     ["already","yet","ever","still"],["已經","還沒／已經","曾經","仍然"],0),
+   packQ("If it rains tomorrow, we ___ at home.","如果明天下雨，我們會待在家。",
+     ["would stayed","stays","stayed","will stay"],["會待在家","待（he／she 用）","待了","將會待"],3),
+   packQ("This bridge ___ in 1999.","這座橋建於1999年。",
+     ["builds","was built","has build","building"],["建造","被建造","已經建造","正在建造"],1),
+   packQ('What does "essential" mean?',"「essential」是什麼意思？",
+     ["easy to forget","not needed","very important","very expensive"],
+     ["容易忘記","不需要","非常重要","非常昂貴"],2),
+   packQ("She suggested ___ a short break.","她建議休息一下。",
+     ["taking","to take","take","takes"],["休息（動名詞）","去休息","休息","休息（he／she 用）"],0),
+   packQ("The man ___ lives next door is a doctor.","住在隔壁的那位男士是醫生。",
+     ["which","where","whom","who"],["用於事物","用於地點","誰（受格）","誰（主格）"],3),
+   packQ('"I\'ve been working here since 2021" means…',"「我從2021年起就在這裡工作」是什麼意思？",
+     ["I stopped working here in 2021.","I started in 2021 and still work here.","I will start working here in 2021.","I only worked here during 2021."],
+     ["我在2021年停止在這裡工作。","我2021年開始，現在還在這裡工作。","我將在2021年開始在這裡工作。","我只在2021年期間在這裡工作。"],1),
+   packQ('"Although she was tired, she finished the report" means…',"「雖然她很累，她還是完成了報告」是什麼意思？",
+     ["She finished it even though she was tired.","She didn\'t finish it because she was tired.","She finished it because she slept well.","She was not tired at all."],
+     ["即使很累，她還是完成了。","因為累，她沒有完成。","因為睡得好，她完成了。","她一點也不累。"],0),
+   packQ("Can you look ___ my cat and feed her while I'm away?","我不在時，你可以照顧我的貓並餵牠嗎？",
+     ["for","up","after","into"],["尋找","查詢","照顧","進入／調查"],2),
+   packQ('"Would you mind if I opened the window?" Which reply means "Yes, that\'s fine"?',"「你介意我開窗嗎？」哪個回答表示「可以，沒問題」？",
+     ["I'd rather you didn't.","Not at all. Go ahead.","Yes, I mind.","Please don't."],
+     ["我希望你不要。","一點也不介意，請開吧。","是的，我介意。","請不要。"],1)
   ]},
  {id:"math",badge:"MATH",
   nameEn:"Math",nameZh:"數學",
   descEn:"Mental arithmetic and logic",descZh:"心算與邏輯",
   title:"Math Challenge",subtitle:"Mental maths and logic — 10 questions",
   questions:[
-   packQ("What is 15% of 200?",["20","25","30","35"],2),
-   packQ("What comes next? 3, 6, 12, 24, ___",["36","48","30","72"],1),
-   packQ("A shirt costs NT$800 and is 25% off. How much do you pay?",["NT$600","NT$650","NT$700","NT$750"],0),
-   packQ("What is 7 × 8 + 6?",["98","84","68","62"],3),
-   packQ("A bus travels 60 km in 45 minutes. What is its speed?",["60 km/h","80 km/h","90 km/h","75 km/h"],1),
-   packQ("Which number is the largest?",["0.9","0.09","0.99","0.909"],2),
-   packQ("If 5 workers make 5 toys in 5 minutes, how long do 10 workers need to make 10 toys?",["5 minutes","10 minutes","25 minutes","50 minutes"],0),
-   packQ("A square has a perimeter of 36 cm. How long is one side?",["6 cm","8 cm","12 cm","9 cm"],3),
-   packQ("Today is Wednesday. What day will it be in 10 days?",["Friday","Saturday","Sunday","Monday"],1),
-   packQ("Mia is twice as old as Leo. Leo is 9. How old will Mia be in 6 years?",["24","21","18","30"],0)
+   packQ("What is 15% of 200?","200 的 15% 是多少？",["20","25","30","35"],["","","",""],2),
+   packQ("What comes next? 3, 6, 12, 24, ___","下一個數字是什麼？3、6、12、24、___",["36","48","30","72"],["","","",""],1),
+   packQ("A shirt costs NT$800 and is 25% off. How much do you pay?","一件襯衫 NT$800，打七五折，要付多少？",
+     ["NT$600","NT$650","NT$700","NT$750"],["","","",""],0),
+   packQ("What is 7 × 8 + 6?","7 × 8 + 6 是多少？",["98","84","68","62"],["","","",""],3),
+   packQ("A bus travels 60 km in 45 minutes. What is its speed?","一輛公車 45 分鐘行駛 60 公里，它的速度是多少？",
+     ["60 km/h","80 km/h","90 km/h","75 km/h"],["","","",""],1),
+   packQ("Which number is the largest?","哪個數字最大？",["0.9","0.09","0.99","0.909"],["","","",""],2),
+   packQ("If 5 workers make 5 toys in 5 minutes, how long do 10 workers need to make 10 toys?",
+     "如果 5 位工人 5 分鐘做 5 個玩具，10 位工人做 10 個玩具需要多久？",
+     ["5 minutes","10 minutes","25 minutes","50 minutes"],["5 分鐘","10 分鐘","25 分鐘","50 分鐘"],0),
+   packQ("A square has a perimeter of 36 cm. How long is one side?","一個正方形的周長是 36 公分，一邊有多長？",
+     ["6 cm","8 cm","12 cm","9 cm"],["6 公分","8 公分","12 公分","9 公分"],3),
+   packQ("Today is Wednesday. What day will it be in 10 days?","今天是星期三，10 天後是星期幾？",
+     ["Friday","Saturday","Sunday","Monday"],["星期五","星期六","星期日","星期一"],1),
+   packQ("Mia is twice as old as Leo. Leo is 9. How old will Mia be in 6 years?",
+     "Mia 的年齡是 Leo 的兩倍，Leo 9 歲，6 年後 Mia 幾歲？",
+     ["24","21","18","30"],["","","",""],0)
   ]}
 ];
 function packById(id){
@@ -725,8 +832,11 @@ function packById(id){
 }
 function packQuiz(id){
   var p=packById(id);
-  return {title:p.title,subtitle:p.subtitle,
-    settings:(typeof quiz!=="undefined"&&quiz&&quiz.settings)?clone(quiz.settings):defaultSettings(),
+  var settings=(typeof quiz!=="undefined"&&quiz&&quiz.settings)?clone(quiz.settings):defaultSettings();
+  /* A1 learners see Chinese right away; A2/B1 tap for a hint so they
+     try the English first. The host can change this in settings. */
+  settings.translationMode=(id==="en1")?"always":"hint";
+  return {title:p.title,subtitle:p.subtitle,settings:settings,
     questions:clone(p.questions)};
 }
 function sampleQuiz(){return packQuiz("en1")}
@@ -777,19 +887,68 @@ function normalizeQuiz(q){
   if(!q||typeof q!=="object")throw new Error("bad quiz");
   q.title=String(q.title||"ECAM Quiz");q.subtitle=String(q.subtitle||"");
   q.settings=Object.assign(defaultSettings(),q.settings||{});
+  if(["always","hint","reveal"].indexOf(q.settings.translationMode)<0)
+    q.settings.translationMode="hint";
+  ["timerOn","speedPoints","leaderboard","music","sfx","shuffleQ","shuffleA",
+   "readingCountdown","reduceMotion"].forEach(function(k){
+    q.settings[k]=(k==="shuffleQ"||k==="reduceMotion")
+      ?!!q.settings[k]:q.settings[k]!==false;
+  });
+  q.settings.seconds=[5,10,15,20,30,45,60,90].indexOf(q.settings.seconds)>=0?q.settings.seconds:20;
   if(!Array.isArray(q.questions)||!q.questions.length)throw new Error("no questions");
   q.questions=q.questions.map(function(x){
-    var opts=(x.options||[]).map(String).slice(0,4);
-    while(opts.length<2)opts.push("");
+    /* Old files: plain strings, no translations. Newer files may use
+       {en,zh} objects for the question or options — accept both. */
+    var rawOpts=Array.isArray(x.options)?x.options:[];
+    var opts=rawOpts.map(function(o){
+      return String(o&&typeof o==="object"?(o.en||o.text||""):o==null?"":o)}).slice(0,4);
+    var optsZh=rawOpts.map(function(o,i){
+      if(o&&typeof o==="object")return String(o.zh||o.translation||"");
+      return String((Array.isArray(x.optionsZh)?x.optionsZh[i]:"")||"")}).slice(0,4);
+    while(opts.length<2){opts.push("");optsZh.push("")}
+    while(optsZh.length<opts.length)optsZh.push("");
     var correct=Math.min(Math.max(0,x.correct|0),opts.length-1);
-    return {text:String(x.text||""),image:String(x.image||"").indexOf("builtin:")===0?"":String(x.image||""),
+    var text=(x.text&&typeof x.text==="object")?String(x.text.en||""):String(x.text||x.en||"");
+    var textZh=String(x.textZh||x.zh||x.translation||
+      (x.text&&typeof x.text==="object"?x.text.zh||"":"")||"");
+    return {text:text,textZh:textZh,
+      image:String(x.image||"").indexOf("builtin:")===0?"":String(x.image||""),
       type:(x.type==="tf"||x.type==="type")?x.type:"mc",
-      options:opts,correct:correct,
+      options:opts,optionsZh:optsZh,correct:correct,
       accepted:cleanAccepted(x.accepted,opts[correct]),
+      answerZh:String(x.answerZh||optsZh[correct]||""),
       closeSpelling:x.closeSpelling!==false,
-      points:[0,500,1000,2000].indexOf(x.points)>=0?x.points:1000,seconds:x.seconds|0};
+      points:[0,500,1000,2000].indexOf(x.points)>=0?x.points:1000,
+      seconds:[0,5,10,15,20,30,45,60,90].indexOf(x.seconds|0)>=0?(x.seconds|0):0};
   });
   return q;
+}
+/* ---- bilingual display: English big, Chinese smaller below ---- */
+function translationShown(settings,revealed,hintShown){
+  if(revealed)return true;
+  var mode=settings&&settings.translationMode;
+  if(mode==="always")return true;
+  if(mode==="hint")return !!hintShown;
+  return false; /* reveal */
+}
+function questionHTML(q,settings,opts){
+  opts=opts||{};
+  var show=translationShown(settings,opts.revealed,opts.hintShown);
+  var html='<p class="qtext">'+esc(q.text)+"</p>";
+  if(q.textZh&&show)html+='<p class="qzh" lang="zh-Hant">'+esc(q.textZh)+"</p>";
+  else if(q.textZh&&settings&&settings.translationMode==="hint"&&opts.hintButton)
+    html+='<button type="button" class="hint-btn" id="'+opts.hintButton+'">中文提示 · '+
+      L("tap to show","點開看")+"</button>";
+  return html;
+}
+function answerTextHTML(text,zh,showZh){
+  return '<span class="ans-text"><span class="ans-en">'+esc(text)+"</span>"+
+    (zh&&showZh?'<span class="ans-zh" lang="zh-Hant">'+esc(zh)+"</span>":"")+"</span>";
+}
+function blankQuestion(){
+  return {text:"",textZh:"",image:"",type:"mc",options:["","","",""],
+    optionsZh:["","","",""],correct:0,accepted:[""],answerZh:"",
+    closeSpelling:true,points:1000,seconds:0};
 }
 function validateQuiz(q){
   var errs=[];
@@ -903,6 +1062,45 @@ function compressImage(src,targetChars){
 }
 /* ============ music & sound (original, playful game energy) ============ */
 var audio={ctx:null,on:true,mode:null,timer:null,step:0};
+/* Music and sound effects are separate host settings; the top-bar
+   button is a master mute for this device. */
+function currentSettings(){
+  if(typeof liveHost!=="undefined"&&liveHost)return liveHost.settings;
+  if(typeof liveStudent!=="undefined"&&liveStudent&&liveStudent.state)
+    return liveStudent.state.settings;
+  if(typeof quiz!=="undefined"&&quiz)return quiz.settings;
+  return defaultSettings();
+}
+function musicAllowed(){return audio.on&&currentSettings().music!==false}
+function sfxAllowed(){return audio.on&&currentSettings().sfx!==false}
+function reduceMotionOn(){
+  if(currentSettings().reduceMotion)return true;
+  try{return window.matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}
+}
+function applyMotionSetting(){
+  if(document.body)document.body.classList.toggle("reduce-motion",reduceMotionOn());
+}
+/* Auto-fit: shrink long question / answer text until it fits its box,
+   so nothing clips on a phone. Minimum sizes stay readable. */
+function fitLongText(){
+  $$(".qtext").forEach(function(el){
+    var size=parseFloat(window.getComputedStyle(el).fontSize)||30;
+    el.style.fontSize="";
+    size=parseFloat(window.getComputedStyle(el).fontSize)||30;
+    var guard=0;
+    while(el.scrollHeight>230&&size>17&&guard++<24){
+      size-=2;el.style.fontSize=size+"px";
+    }
+  });
+  $$(".ans").forEach(function(el){
+    var txt=el.querySelector(".ans-text");if(!txt)return;
+    txt.style.fontSize="";
+    var size=parseFloat(window.getComputedStyle(el).fontSize)||19,guard=0;
+    while(el.scrollHeight>168&&size>13.5&&guard++<20){
+      size-=1.5;txt.style.fontSize=size+"px";
+    }
+  });
+}
 function ensureAudio(){
   if(!audio.ctx){try{audio.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(audio.ctx&&audio.ctx.state==="suspended")audio.ctx.resume();
@@ -917,7 +1115,7 @@ function note(freq,t,dur,type,vol){
 }
 var CHORDS=[[261.6,329.6,392],[196,246.9,293.7],[220,261.6,329.6],[174.6,220,261.6]];
 function musicLoop(){
-  if(!audio.on||!audio.ctx||!audio.mode)return;
+  if(!musicAllowed()||!audio.ctx||!audio.mode)return;
   var t=audio.ctx.currentTime+0.06,s=audio.step,chord=CHORDS[Math.floor(s/8)%4];
   var fast=audio.mode==="question";
   if(s%8===0)note(chord[0]/2,t,fast?0.34:0.6,"sine",0.16);
@@ -931,11 +1129,11 @@ function setMusic(mode){
   if(mode===audio.mode&&mode&&audio.timer){updateMusicBtn();return}
   audio.mode=mode;
   if(audio.timer){clearInterval(audio.timer);audio.timer=null}
-  if(mode&&audio.on){ensureAudio();audio.step=0;musicLoop();audio.timer=setInterval(musicLoop,mode==="question"?190:300)}
+  if(mode&&musicAllowed()){ensureAudio();audio.step=0;musicLoop();audio.timer=setInterval(musicLoop,mode==="question"?190:300)}
   updateMusicBtn();
 }
 function jingle(kind){
-  if(!audio.on)return;ensureAudio();if(!audio.ctx)return;
+  if(!sfxAllowed())return;ensureAudio();if(!audio.ctx)return;
   var t=audio.ctx.currentTime+0.03;
   if(kind==="correct")[523.3,659.3,784,1046.5].forEach(function(f,i){note(f,t+i*0.11,0.32,"triangle",0.14)});
   else if(kind==="wrong")[330,262,196].forEach(function(f,i){note(f,t+i*0.16,0.3,"sawtooth",0.05)});
@@ -949,7 +1147,7 @@ function updateMusicBtn(){$("#musicBtn").textContent=audio.on?"♪":"✕";$("#mu
    already play their own sound (answer tiles, characters, outfits,
    the music button itself) are skipped so nothing doubles up. */
 function clickSound(kind){
-  if(!audio.on)return;
+  if(!sfxAllowed())return;
   ensureAudio();if(!audio.ctx)return;
   var t=audio.ctx.currentTime+0.01;
   if(kind==="join"){
@@ -988,7 +1186,7 @@ if(typeof document.addEventListener==="function"){
 $("#musicBtn").addEventListener("click",function(){
   audio.on=!audio.on;ensureAudio();
   if(audio.on&&audio.mode)setMusic(audio.mode);else if(!audio.on&&audio.timer){clearInterval(audio.timer);audio.timer=null}
-  updateMusicBtn();toast(audio.on?L("Music on","音樂開"):L("Music off","音樂關"));
+  updateMusicBtn();toast(audio.on?L("Sound on (this device)","聲音開（這台裝置）"):L("Sound off (this device)","聲音關（這台裝置）"));
 });
 updateMusicBtn();
 
@@ -1284,16 +1482,20 @@ function prepareSessionQuestions(qz){
     var q=qz.questions[qi];
     var seconds=q.seconds>0?q.seconds:qz.settings.seconds;
     if(q.type==="type"){
-      return {text:q.text,image:q.image||"",type:"type",options:[],correct:-1,
+      return {text:q.text,textZh:q.textZh||"",image:q.image||"",type:"type",options:[],optionsZh:[],correct:-1,
         accepted:cleanAccepted(q.accepted,q.options&&q.options[q.correct]),
+        answerZh:q.answerZh||"",
         closeSpelling:q.closeSpelling!==false,points:q.points,seconds:seconds};
     }
-    var opts=q.options.map(function(text,i){return {text:text,correct:i===q.correct}});
+    var opts=q.options.map(function(text,i){
+      return {text:text,zh:(q.optionsZh&&q.optionsZh[i])||"",correct:i===q.correct}});
     if(qz.settings.shuffleA&&q.type!=="tf")opts=shuffle(opts);
     var correct=0;opts.forEach(function(o,i){if(o.correct)correct=i});
-    return {text:q.text,image:q.image||"",type:q.type,
-      options:opts.map(function(o){return o.text}),correct:correct,
-      accepted:[],closeSpelling:true,points:q.points,seconds:seconds};
+    return {text:q.text,textZh:q.textZh||"",image:q.image||"",type:q.type,
+      options:opts.map(function(o){return o.text}),
+      optionsZh:opts.map(function(o){return o.zh}),correct:correct,
+      accepted:[],answerZh:(q.optionsZh&&q.optionsZh[q.correct])||"",
+      closeSpelling:true,points:q.points,seconds:seconds};
   });
 }
 function normalizeName(name){return String(name||"").trim().replace(/\s+/g," ").toLowerCase()}
@@ -1348,7 +1550,7 @@ function findPlayer(room,id){
   return null;
 }
 function recordAnswer(room,playerId,idx,pick,now,text){
-  if(room.phase!=="question"||idx!==room.idx)return null;
+  if(room.phase!=="question"||room.paused||idx!==room.idx)return null;
   var p=findPlayer(room,playerId);if(!p||p.answers[idx])return null;
   var q=room.questions[idx];
   var typed="",right;
@@ -1363,10 +1565,11 @@ function recordAnswer(room,playerId,idx,pick,now,text){
   }
   var elapsed=Math.max(0,(now||Date.now())-room.startedAt);
   var earned=right?pointsFor(q.points,elapsed,q.seconds*1000,room.settings):0;
-  p.answers[idx]={pick:pick,text:typed,correct:right,earned:earned,elapsedMs:elapsed};
   p.score+=earned;
   if(right){p.correct++;p.streak++;p.bestStreak=Math.max(p.bestStreak,p.streak)}
   else p.streak=0;
+  p.answers[idx]={pick:pick,text:typed,correct:right,earned:earned,
+    elapsedMs:elapsed,streakAfter:p.streak};
   p.lastSeen=now||Date.now();
   return p.answers[idx];
 }
@@ -1443,10 +1646,20 @@ function buildSharedState(room){
     answeredCount:q?answeredCount(room,room.idx):0,
     answeredIds:Object.keys(picks),picks:picks,results:results,
     serverNow:Date.now(),startedAt:room.startedAt||0,deadline:room.deadline||0,
+    readingEndsAt:room.readingEndsAt||0,paused:!!room.paused,pausedAt:room.pausedAt||0,
     /* Before reveal a type question carries no options, no accepted
-       answers and no typed texts — nothing to copy from the state. */
-    question:q&&room.phase!=="lobby"?{text:q.text,image:q.image,type:q.type,
-      options:q.type==="type"?[]:q.options,points:q.points,seconds:q.seconds,
+       answers and no typed texts — nothing to copy from the state.
+       During the reading countdown the options stay host-side too,
+       and in "after reveal" translation mode the Chinese is withheld
+       until the reveal. */
+    question:q&&room.phase!=="lobby"?{text:q.text,
+      textZh:(revealed||room.settings.translationMode!=="reveal")?(q.textZh||""):"",
+      image:q.image,type:q.type,
+      options:(q.type==="type"||room.phase==="reading")?[]:q.options,
+      optionsZh:(q.type==="type"||room.phase==="reading")?[]:
+        (revealed||room.settings.translationMode!=="reveal")?(q.optionsZh||[]):[],
+      answerZh:revealed?(q.answerZh||""):"",
+      points:q.points,seconds:q.seconds,
       correct:revealed&&q.type!=="type"?q.correct:-1,
       accepted:revealed&&q.type==="type"?q.accepted:null}:null,
     counts:revealed&&q&&q.type!=="type"?answerCounts(room,room.idx):null,
@@ -1477,15 +1690,26 @@ function csvCell(v){
 function buildResultsCsv(room){
   var list=standingsFromPlayers(room.players),total=room.questions.length;
   var head=["Rank","Name","Character","Score","Correct","Questions","Accuracy %","Best streak"];
-  room.questions.forEach(function(q,i){head.push("Q"+(i+1)+" answer","Q"+(i+1)+" correct","Q"+(i+1)+" points")});
+  room.questions.forEach(function(q,i){
+    head.push("Q"+(i+1)+" question","Q"+(i+1)+" translation (中文)",
+      "Q"+(i+1)+" your answer","Q"+(i+1)+" correct answer",
+      "Q"+(i+1)+" result","Q"+(i+1)+" points","Q"+(i+1)+" time (s)",
+      "Q"+(i+1)+" streak after")});
   var rows=[head.map(csvCell).join(",")];
   list.forEach(function(p,i){
     var row=[i+1,p.name,charById(p.char).en,p.score,p.correct,total,
       total?Math.round(p.correct/total*100):0,p.bestStreak];
     room.questions.forEach(function(q,qi){
       var a=p.answers[qi];
-      row.push(a?(q.type==="type"?(a.text||""):(q.options[a.pick]||"")):"",
-        a?(a.correct?"Yes":"No"):"No answer",a?a.earned:0);
+      var correctAns=q.type==="type"?(q.accepted||[]).join(" / "):(q.options[q.correct]||"");
+      if(q.answerZh)correctAns+=" ("+q.answerZh+")";
+      row.push(q.text,q.textZh||"",
+        a?(q.type==="type"?(a.text||""):(q.options[a.pick]||"")):"",
+        correctAns,
+        a?(a.correct?"Correct":"Wrong"):"No answer",
+        a?a.earned:0,
+        a?Math.round(a.elapsedMs/100)/10:"",
+        a?(a.streakAfter!=null?a.streakAfter:""):0);
     });
     rows.push(row.map(csvCell).join(","));
   });
@@ -1790,6 +2014,11 @@ function settingsSummary(s){
   bits.push(s.speedPoints?L("Speed points","速度加分"):L("Flat points","固定分數"));
   bits.push(s.leaderboard?L("Leaderboard on","有排行榜"):L("Leaderboard off","無排行榜"));
   bits.push(s.music?L("Music on","有音樂"):L("Music off","無音樂"));
+  bits.push(s.sfx!==false?L("Sounds on","有音效"):L("Sounds off","無音效"));
+  bits.push(s.translationMode==="always"?L("Chinese shown","顯示中文翻譯")
+    :s.translationMode==="reveal"?L("Chinese after reveal","公布後顯示中文")
+    :L("Chinese hint on tap","點開中文提示"));
+  if(s.readingCountdown)bits.push(L("Reading countdown","閱讀倒數"));
   return bits.join(" · ");
 }
 /* ============ HOME: two choices only — host login / student join.
@@ -1830,6 +2059,71 @@ function bindHome(){
   if(pinInput)pinInput.addEventListener("keydown",function(e){
     if(e.key==="Enter")joinByCode()});
 }
+/* ============ SAVED PROJECTS / QUESTION BANKS (this device) ============ */
+var PROJECTS_KEY="ecamQuizProjectsV1";
+var pendingProjectId=null,pendingDeleteProjectId=null;
+function loadProjects(){
+  try{var list=JSON.parse(window.localStorage.getItem(PROJECTS_KEY)||"[]");
+    return Array.isArray(list)?list.filter(function(x){return x&&x.quiz}):[]}
+  catch(e){return[]}
+}
+function storeProjects(list){
+  try{window.localStorage.setItem(PROJECTS_KEY,JSON.stringify(list));return true}
+  catch(e){return false}
+}
+function saveProject(name){
+  var list=loadProjects();
+  var clean=String(name||"").trim().slice(0,80)||quiz.title||"ECAM Quiz";
+  var existing=null;
+  list.forEach(function(x){if(x.name.toLowerCase()===clean.toLowerCase())existing=x});
+  if(existing){existing.quiz=clone(quiz);existing.savedAt=Date.now()}
+  else list.unshift({id:"pr"+Date.now().toString(36)+randHex(3),name:clean,
+    savedAt:Date.now(),quiz:clone(quiz)});
+  return storeProjects(list)?clean:null;
+}
+function projectsHTML(){
+  var list=loadProjects();
+  var confirm="";
+  if(pendingProjectId){
+    var target=null;list.forEach(function(x){if(x.id===pendingProjectId)target=x});
+    if(target)confirm='<div class="notice warn" id="projectConfirm"><b>'+
+      P("Replace your current questions?","要取代目前的題目嗎？")+"</b><br>"+
+      P("You've edited the current quiz. Loading “"+target.name+"” will replace it. Save it as a project or download the quiz file first if you want to keep your edits.",
+        "你已經編輯過目前的題組。載入「"+target.name+"」會取代它。想保留編輯內容，請先存成專案或下載題組檔。")+
+      '<div class="btnrow"><button class="btn danger" id="projectConfirmYes">'+
+        L("Yes, load “"+target.name+"”","是，載入「"+target.name+"」")+"</button>"+
+      '<button class="btn ghost" id="projectConfirmNo">'+L("Keep my questions","保留我的題目")+"</button></div></div>";
+  }
+  return "<h3>"+L("Saved projects / question banks","已儲存的專案／題庫")+"</h3>"+
+   '<p class="muted small">'+P("Save this quiz under a name and load it again next class. Projects live on this device/browser only — download the quiz file for a backup you can move.",
+     "把這個題組取個名字存起來，下次上課再載入。專案只存在這台裝置／瀏覽器裡；想備份或搬移，請下載題組檔。")+"</p>"+
+   '<div class="name-row" style="margin-top:10px"><input type="text" id="projectName" maxlength="80" placeholder="'+
+     L("Project name, e.g. ECAM Week 3 vocab","專案名稱，例：ECAM 第三週單字")+'" value="'+esc(quiz.title||"")+
+     '" aria-label="'+L("Project name","專案名稱")+'">'+
+   '<button class="btn" id="saveProject">💾 '+L("Save project","儲存專案")+"</button></div>"+
+   confirm+
+   (list.length?list.map(function(x){
+     var when="";try{when=new Date(x.savedAt).toLocaleDateString()}catch(e){}
+     var count=x.quiz&&x.quiz.questions?x.quiz.questions.length:0;
+     return '<div class="project-row"><span class="pmeta"><b>'+esc(x.name)+"</b>"+
+       '<span class="small muted">'+count+" "+L("questions","題")+(when?" · "+esc(when):"")+"</span></span>"+
+       '<button class="btn ghost" data-load-project="'+esc(x.id)+'">'+L("Load","載入")+"</button>"+
+       (pendingDeleteProjectId===x.id
+         ?'<button class="btn danger" data-delete-project="'+esc(x.id)+'">'+L("Confirm delete","確認刪除")+"</button>"
+         :'<button class="btn ghost" data-delete-project="'+esc(x.id)+'">'+L("Delete","刪除")+"</button>")+
+       "</div>"}).join("")
+    :'<p class="small muted" style="margin-top:10px">'+
+      P("No saved projects yet on this device.","這台裝置上還沒有儲存的專案。")+"</p>");
+}
+function loadProjectById(id){
+  var target=null;loadProjects().forEach(function(x){if(x.id===id)target=x});
+  if(!target)return;
+  try{quiz=normalizeQuiz(clone(target.quiz))}catch(e){
+    toast(L("That saved project could not be loaded.","這個專案無法載入。"));return}
+  currentPackId=null;pendingPackId=null;pendingProjectId=null;pendingDeleteProjectId=null;
+  loadedContentSnapshot=quizContentSnapshot();editIdx=0;render();
+  toast(L("Loaded project: "+target.name,"已載入專案："+target.name));
+}
 /* ============ EDITOR ============ */
 function toggleRow(id,on,en,zh,descEn,descZh){
   return '<label class="toggle-row"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'><span style="flex:1"><b>'+L(en,zh)+"</b><span>"+L(descEn,descZh)+"</span></span></label>";
@@ -1847,7 +2141,12 @@ function viewEditor(){
       "題組大小："+upPics.length+" 張上傳圖片，共約 "+fmtSize(upBytes)+"。開房時會自動壓縮並傳給學生；QR code 只放短短的房間連結，一定放得下。圖片很多時，用圖片連結會更輕。")+"</div>":"";
   var opts=q.options.map(function(o,i){
     return '<div class="opt-row"><span class="shape" style="background:var(--'+["a","b","c","d"][i]+');color:'+(i===2?"#3d2700":"#fff")+'">'+SHAPES[i]+'</span>'+
-      '<input type="text" data-opt="'+i+'" value="'+esc(o)+'" placeholder="'+L("Option ","選項 ")+(i+1)+'" aria-label="'+L("Option ","選項 ")+(i+1)+'">'+
+      '<span class="opt-fields"><input type="text" data-opt="'+i+'" value="'+esc(o)+'" placeholder="'+
+        L("Option ","選項 ")+(i+1)+L(" (English)","（英文）")+'" aria-label="'+L("Option ","選項 ")+(i+1)+'">'+
+      '<input type="text" class="opt-zh" data-opt-zh="'+i+'" lang="zh-Hant" value="'+
+        esc((q.optionsZh&&q.optionsZh[i])||"")+'" placeholder="'+
+        L("Chinese translation (optional) — shown below","中文翻譯（可留空）— 顯示在下方")+
+        '" aria-label="'+L("Option ","選項 ")+(i+1)+L(" Chinese translation","中文翻譯")+'"></span>'+
       '<label class="correct"><input type="radio" name="correct" data-correct="'+i+'"'+(q.correct===i?" checked":"")+">"+L("Correct","正解")+"</label></div>";
   }).join("");
   var edited=quizEdited();
@@ -1892,11 +2191,24 @@ function viewEditor(){
       toggleRow("setTimer",s.timerOn,"Timer","計時器","Countdown on every question; time-up reveals the answer","每題倒數計時，時間到自動公布答案")+
       '<div><label class="f" for="setSeconds" style="margin-top:2px">'+L("Seconds per question","每題秒數")+'</label><select id="setSeconds">'+
         [5,10,15,20,30,45,60,90].map(function(n){return '<option value="'+n+'"'+(s.seconds===n?" selected":"")+">"+n+" "+L("seconds","秒")+"</option>"}).join("")+"</select></div>"+
-      toggleRow("setSpeed",s.speedPoints,"Points for speed","速度加分","Faster correct answers earn more","答對越快，分數越高")+
+      toggleRow("setSpeed",s.speedPoints,"Points for speed","速度加分","Faster correct answers earn more (streaks never add points)","答對越快，分數越高（連對不另外加分）")+
       toggleRow("setBoard",s.leaderboard,"Leaderboard","排行榜","Show rankings between questions","題目之間顯示排名")+
-      toggleRow("setMusic",s.music,"Music & sounds","音樂與音效","Playful music on host and student screens","主持與學生畫面播放活潑音樂")+
+      toggleRow("setMusic",s.music,"Music","音樂","Background music on host and student screens","主持與學生畫面的背景音樂")+
+      toggleRow("setSfx",s.sfx!==false,"Sound effects","音效","Clicks, ticks and correct/wrong jingles","點擊、倒數與答對／答錯音效")+
       toggleRow("setShuffleQ",s.shuffleQ,"Shuffle questions","打亂題目順序","Different order every game","每場順序不同")+
       toggleRow("setShuffleA",s.shuffleA,"Shuffle answers","打亂選項順序","Correct answer moves around","正解位置每次不同")+
+      toggleRow("setReading",s.readingCountdown!==false,"Reading countdown","閱讀倒數","3 seconds to read the question before answers appear","答案出現前，先給 3 秒讀題")+
+      toggleRow("setMotion",!!s.reduceMotion,"Reduce motion","減少動態效果","Calm fire, no confetti, less animation","火焰更安靜、沒有彩帶、動畫更少")+
+      '<div><label class="f" for="setTranslation" style="margin-top:2px">'+
+        L("Chinese translation","中文翻譯顯示方式")+'</label><select id="setTranslation">'+
+        '<option value="always"'+(s.translationMode==="always"?" selected":"")+">"+
+          L("Always show (below English)","一直顯示（在英文下方）")+"</option>"+
+        '<option value="hint"'+(s.translationMode==="hint"?" selected":"")+">"+
+          L("Tap-to-show hint","點開提示才顯示")+"</option>"+
+        '<option value="reveal"'+(s.translationMode==="reveal"?" selected":"")+">"+
+          L("Only after reveal","公布答案後才顯示")+"</option></select>"+
+        '<p class="small muted" style="margin-top:6px">'+
+        P("A1 pack starts on “always”; A2/B1 start on tap-to-show.","A1 題包預設一直顯示；A2／B1 預設點開提示。")+"</p></div>"+
     "</div></div>"+
   '<div class="editor-grid"><div class="card"><h2>'+L("Questions","題目")+" ("+quiz.questions.length+")</h2>"+
     '<div class="qlist">'+qlist+"</div>"+
@@ -1905,13 +2217,18 @@ function viewEditor(){
     '<div class="btnrow"><button class="btn ghost" id="upQ">↑ '+L("Move up","上移")+'</button><button class="btn ghost" id="downQ">↓ '+L("Move down","下移")+"</button></div>"+
   "</div>"+
   '<div class="card"><h2>'+L("Question ","第 ")+(editIdx+1)+L(""," 題")+"</h2>"+
-    '<label class="f" for="qText">'+L("Question text","題目內容")+'</label><textarea id="qText" rows="3" placeholder="'+L("e.g. What does “brave” mean?","例：What does “brave” mean?")+'">'+esc(q.text)+"</textarea>"+
-    '<div class="grid2"><div><label class="f" for="qType">'+L("Type","題型")+'</label><select id="qType">'+
+    '<label class="f" for="qText">'+L("Question (English)","題目（英文）")+'</label><textarea id="qText" rows="3" placeholder="'+L("e.g. What does “brave” mean?","例：What does “brave” mean?")+'">'+esc(q.text)+"</textarea>"+
+    '<label class="f" for="qTextZh">'+L("Chinese translation (optional) — shown below the English","中文翻譯（可留空）— 顯示在英文下方")+'</label>'+
+    '<textarea id="qTextZh" rows="2" lang="zh-Hant" placeholder="'+L("e.g. 「brave」是什麼意思？","例：「brave」是什麼意思？")+'">'+esc(q.textZh||"")+"</textarea>"+
+    '<div class="grid3"><div><label class="f" for="qType">'+L("Type","題型")+'</label><select id="qType">'+
       '<option value="mc"'+(q.type==="mc"?" selected":"")+">"+L("Multiple choice (2–4)","選擇題（2–4 選項）")+"</option>"+
       '<option value="tf"'+(q.type==="tf"?" selected":"")+">"+L("True / False","是非題")+"</option>"+
       '<option value="type"'+(q.type==="type"?" selected":"")+">"+L("✍️ Type the answer","✍️ 打字作答")+"</option></select></div>"+
-    '<div><label class="f" for="qPoints">'+L("Points","分數")+'</label><select id="qPoints">'+
-      [0,500,1000,2000].map(function(n){return '<option value="'+n+'"'+(q.points===n?" selected":"")+">"+(n===0?L("No points","不計分"):n)+"</option>"}).join("")+"</select></div></div>"+
+    '<div><label class="f" for="qPoints">'+L("Points for this question","本題分數")+'</label><select id="qPoints">'+
+      [0,500,1000,2000].map(function(n){return '<option value="'+n+'"'+(q.points===n?" selected":"")+">"+(n===0?L("No points","不計分"):n)+"</option>"}).join("")+"</select></div>"+
+    '<div><label class="f" for="qSeconds">'+L("Timer for this question","本題計時")+'</label><select id="qSeconds">'+
+      [0,5,10,15,20,30,45,60,90].map(function(n){return '<option value="'+n+'"'+((q.seconds||0)===n?" selected":"")+">"+
+        (n===0?L("Use game setting ("+s.seconds+"s)","用遊戲設定（"+s.seconds+" 秒）"):n+" "+L("seconds","秒"))+"</option>"}).join("")+"</select></div></div>"+
     '<label class="f" for="qImgUrl">'+L("Picture (optional) — paste an image link","圖片（可選）— 貼上圖片連結")+'</label><input type="url" id="qImgUrl" placeholder="https://…" value="'+esc(q.image&&q.image.indexOf("data:")!==0?q.image:"")+'">'+
     '<label class="f" for="qImgFile">'+L("…or upload a picture from this device","…或從裝置上傳圖片")+'</label><input type="file" id="qImgFile" accept="image/*">'+
     '<p class="small muted" style="margin-top:2px">'+
@@ -1928,6 +2245,8 @@ function viewEditor(){
          "一行一個答案——把可接受的拼法都寫上，例如 colour 和 color 各一行，或 56 和 fifty-six。檢查時不分大小寫，忽略多餘空格、撇號、連字號和句尾標點，數字以數值比對（56 = 56.0）。公布答案前學生看不到這些。")+"</p>"+
        '<label class="f" for="qAccepted">'+L("Accepted answers (one per line)","可接受答案（一行一個）")+'</label>'+
        '<textarea id="qAccepted" rows="4" placeholder="'+L("apple\napples","apple\napples")+'">'+esc((q.accepted||[]).join("\n"))+"</textarea>"+
+       '<label class="f" for="qAnswerZh">'+L("Chinese meaning (optional) — shown below after reveal","中文意思（可留空）— 公布後顯示在下方")+'</label>'+
+       '<input type="text" id="qAnswerZh" lang="zh-Hant" value="'+esc(q.answerZh||"")+'" placeholder="'+L("e.g. 蘋果","例：蘋果")+'">'+
        '<div style="margin-top:12px">'+toggleRow("qClose",q.closeSpelling!==false,
          "Accept close spelling","接受接近拼字",
          "One-letter typo counts for answers of 5+ letters (applw → apple), so phone typing stays fair. Turn off for spelling tests. Numbers always need the exact value.",
@@ -1948,9 +2267,11 @@ function viewEditor(){
       (roomCreating?L("Creating room…","正在建立房間…"):L("▶ Create room & QR code","▶ 建立房間與 QR code"))+"</button></div>"+
     "<h3>"+L("Save & reuse","儲存與重用")+"</h3><p class='muted small'>"+
     P("Download the quiz file to keep it, then import it next time to edit and reuse.","下載題組檔案保存，下次匯入即可編輯重用。")+"</p>"+
-    '<div class="btnrow"><button class="btn ghost" id="exportQuiz">⬇ '+L("Download quiz file","下載題組檔")+"</button>"+
+    '<div class="btnrow"><button class="btn" id="previewStudent">📱 '+L("Preview as student","以學生畫面預覽")+"</button>"+
+    '<button class="btn ghost" id="exportQuiz">⬇ '+L("Download quiz file","下載題組檔")+"</button>"+
     '<button class="btn ghost" id="newQuiz">'+L("New blank quiz","新增空白題組")+"</button></div>"+
     '<label class="f" for="importFile">'+L("Import a quiz file","匯入題組檔")+'</label><input type="file" id="importFile" accept=".json,application/json">'+
+    projectsHTML()+
   "</div>";
 }
 function showEditorErrors(errs){
@@ -1981,12 +2302,19 @@ function bindEditor(){
   if(logoutBtn2)logoutBtn2.addEventListener("click",hostLogout);
   $("#qTitle").addEventListener("input",function(e){quiz.title=e.target.value});
   $("#qSub").addEventListener("input",function(e){quiz.subtitle=e.target.value});
-  [["setTimer","timerOn"],["setSpeed","speedPoints"],["setBoard","leaderboard"],["setMusic","music"],["setShuffleQ","shuffleQ"],["setShuffleA","shuffleA"]]
-    .forEach(function(pair){$("#"+pair[0]).addEventListener("change",function(e){s[pair[1]]=e.target.checked})});
+  [["setTimer","timerOn"],["setSpeed","speedPoints"],["setBoard","leaderboard"],
+   ["setMusic","music"],["setSfx","sfx"],["setShuffleQ","shuffleQ"],["setShuffleA","shuffleA"],
+   ["setReading","readingCountdown"],["setMotion","reduceMotion"]]
+    .forEach(function(pair){$("#"+pair[0]).addEventListener("change",function(e){
+      s[pair[1]]=e.target.checked;
+      if(pair[1]==="music"&&!e.target.checked)setMusic(null);
+      if(pair[1]==="reduceMotion")applyMotionSetting();
+    })});
   $("#setSeconds").addEventListener("change",function(e){s.seconds=parseInt(e.target.value,10)});
+  $("#setTranslation").addEventListener("change",function(e){s.translationMode=e.target.value});
   $$("[data-qidx]").forEach(function(b){b.addEventListener("click",function(){editIdx=parseInt(b.getAttribute("data-qidx"),10);render()})});
   $("#addQ").addEventListener("click",function(){
-    quiz.questions.push({text:"",image:"",type:"mc",options:["","","",""],correct:0,accepted:[""],closeSpelling:true,points:1000,seconds:0});
+    quiz.questions.push(blankQuestion());
     editIdx=quiz.questions.length-1;render()});
   $("#dupQ").addEventListener("click",function(){quiz.questions.splice(editIdx+1,0,clone(q));editIdx++;render()});
   $("#delQ").addEventListener("click",function(){
@@ -1995,19 +2323,21 @@ function bindEditor(){
   $("#upQ").addEventListener("click",function(){if(editIdx>0){var t=quiz.questions[editIdx-1];quiz.questions[editIdx-1]=q;quiz.questions[editIdx]=t;editIdx--;render()}});
   $("#downQ").addEventListener("click",function(){if(editIdx<quiz.questions.length-1){var t=quiz.questions[editIdx+1];quiz.questions[editIdx+1]=q;quiz.questions[editIdx]=t;editIdx++;render()}});
   $("#qText").addEventListener("input",function(e){q.text=e.target.value});
+  $("#qTextZh").addEventListener("input",function(e){q.textZh=e.target.value});
   $("#qType").addEventListener("change",function(e){
     q.type=e.target.value;
-    if(q.type==="tf"){q.options=["True","False"];q.correct=Math.min(q.correct,1)}
+    if(q.type==="tf"){q.options=["True","False"];q.optionsZh=["正確","錯誤"];q.correct=Math.min(q.correct,1)}
     else if(q.type==="type"){
       if(!cleanAccepted(q.accepted).length)q.accepted=[q.options[q.correct]||""];
       if(q.closeSpelling===undefined)q.closeSpelling=true;
     }else{
-      while(q.options.length<4)q.options.push("");
+      while(q.options.length<4){q.options.push("");(q.optionsZh=q.optionsZh||[]).push("")}
       if(!q.options.some(function(o){return o.trim()})&&cleanAccepted(q.accepted).length)
         q.options[0]=cleanAccepted(q.accepted)[0];
     }
     render()});
   $("#qPoints").addEventListener("change",function(e){q.points=parseInt(e.target.value,10)});
+  $("#qSeconds").addEventListener("change",function(e){q.seconds=parseInt(e.target.value,10)});
   var removePic=$("#removePic");if(removePic)removePic.addEventListener("click",function(){q.image="";render()});
   $("#qImgUrl").addEventListener("change",function(e){q.image=e.target.value.trim();render()});
   $("#qImgFile").addEventListener("change",function(e){
@@ -2028,13 +2358,17 @@ function bindEditor(){
   });
   var qAccepted=$("#qAccepted");
   if(qAccepted)qAccepted.addEventListener("input",function(e){q.accepted=e.target.value.split("\n")});
+  var qAnswerZh=$("#qAnswerZh");
+  if(qAnswerZh)qAnswerZh.addEventListener("input",function(e){q.answerZh=e.target.value});
   var qClose=$("#qClose");
   if(qClose)qClose.addEventListener("change",function(e){q.closeSpelling=e.target.checked});
   $$("[data-opt]").forEach(function(inp){inp.addEventListener("input",function(){q.options[parseInt(inp.getAttribute("data-opt"),10)]=inp.value})});
+  $$("[data-opt-zh]").forEach(function(inp){inp.addEventListener("input",function(){
+    q.optionsZh=q.optionsZh||[];q.optionsZh[parseInt(inp.getAttribute("data-opt-zh"),10)]=inp.value})});
   $$("[data-correct]").forEach(function(r){r.addEventListener("change",function(){q.correct=parseInt(r.getAttribute("data-correct"),10)})});
   var addOpt=$("#addOpt"),delOpt=$("#delOpt");
-  if(addOpt)addOpt.addEventListener("click",function(){q.options.push("");render()});
-  if(delOpt)delOpt.addEventListener("click",function(){q.options.pop();q.correct=Math.min(q.correct,q.options.length-1);render()});
+  if(addOpt)addOpt.addEventListener("click",function(){q.options.push("");(q.optionsZh=q.optionsZh||[]).push("");render()});
+  if(delOpt)delOpt.addEventListener("click",function(){q.options.pop();if(q.optionsZh)q.optionsZh.pop();q.correct=Math.min(q.correct,q.options.length-1);render()});
   $("#hostedBaseUrl").addEventListener("input",function(e){hostedBaseUrl=e.target.value.trim();rememberHostedBaseUrl(normalizeBaseUrl(hostedBaseUrl))});
   $("#createRoom").addEventListener("click",function(){
     var errs=validateQuiz(quiz);showEditorErrors(errs);if(errs.length)return;
@@ -2051,9 +2385,33 @@ function bindEditor(){
     toast(L("Quiz file downloaded — keep it for next time!","題組檔已下載，下次可匯入重用！"))});
   $("#newQuiz").addEventListener("click",function(){
     quiz={title:"ECAM Quiz",subtitle:"",settings:defaultSettings(),
-      questions:[{text:"",image:"",type:"mc",options:["","","",""],correct:0,accepted:[""],closeSpelling:true,points:1000,seconds:0}]};
+      questions:[blankQuestion()]};
     currentPackId=null;pendingPackId=null;loadedContentSnapshot=quizContentSnapshot();
     editIdx=0;render()});
+  $("#previewStudent").addEventListener("click",function(){
+    previewIdx=editIdx;previewPick=-1;previewHint=false;previewReveal=false;
+    previewReading=0;screen="preview";render()});
+  $("#saveProject").addEventListener("click",function(){
+    var saved=saveProject($("#projectName").value);
+    if(saved){pendingDeleteProjectId=null;render();
+      toast(L("Project saved on this device: "+saved,"專案已儲存到這台裝置："+saved))}
+    else toast(L("Could not save — this browser may be out of storage. Download the quiz file instead.",
+                 "無法儲存，瀏覽器空間可能不足。請改下載題組檔。"))});
+  $$("[data-load-project]").forEach(function(b){b.addEventListener("click",function(){
+    var id=b.getAttribute("data-load-project");
+    if(quizEdited()){pendingProjectId=id;render();
+      var c=$("#projectConfirm");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});
+      return}
+    loadProjectById(id)})});
+  $$("[data-delete-project]").forEach(function(b){b.addEventListener("click",function(){
+    var id=b.getAttribute("data-delete-project");
+    if(pendingDeleteProjectId!==id){pendingDeleteProjectId=id;render();return}
+    storeProjects(loadProjects().filter(function(x){return x.id!==id}));
+    pendingDeleteProjectId=null;render();
+    toast(L("Project deleted from this device.","專案已從這台裝置刪除。"))})});
+  var projYes=$("#projectConfirmYes"),projNo=$("#projectConfirmNo");
+  if(projYes)projYes.addEventListener("click",function(){loadProjectById(pendingProjectId)});
+  if(projNo)projNo.addEventListener("click",function(){pendingProjectId=null;render()});
   $("#importFile").addEventListener("change",function(e){
     var f=e.target.files[0];if(!f)return;
     var r=new FileReader();r.onload=function(){
@@ -2062,6 +2420,90 @@ function bindEditor(){
         editIdx=0;render();toast(L("Quiz imported!","題組匯入成功！"))}
       catch(err){toast(L("That file is not a valid quiz.","這個檔案不是有效的題組。"))}};
     r.readAsText(f)});
+}
+/* ============ HOST PREVIEW AS STUDENT ============ */
+var previewIdx=0,previewPick=-1,previewHint=false,previewReveal=false;
+var previewReading=0,previewTimer=null;
+function stopPreviewTimer(){
+  if(previewTimer){clearInterval(previewTimer);previewTimer=null}
+}
+function viewPreview(){
+  var q=quiz.questions[previewIdx]||quiz.questions[0];
+  var s=quiz.settings,total=quiz.questions.length;
+  var showZh=translationShown(s,previewReveal,previewHint);
+  var body="";
+  if(previewReading>0){
+    body='<div class="card qcard"><p class="small muted" style="font-weight:900">'+
+      L("Read the question…","先讀題目…")+'</p><p class="reading-count" id="previewReadNum">'+
+      previewReading+"</p>"+
+      questionHTML(q,s,{hintShown:previewHint,hintButton:"previewHint"})+picHTML(q.image)+"</div>"+
+      '<div class="reading-hidden">'+[0,1,2,3].map(function(i){
+        return '<div class="ans c'+i+'">'+SHAPES[i]+'<span class="ans-text"><span class="ans-en">•••</span></span></div>'}).join("")+"</div>";
+  }else if(q.type==="type"){
+    body='<div class="card qcard">'+questionHTML(q,s,{revealed:previewReveal,hintShown:previewHint,hintButton:"previewHint"})+picHTML(q.image)+"</div>"+
+      '<div class="card type-form"><label class="f" style="text-align:center;margin-top:0">✍️ '+
+      L("Type your answer","輸入你的答案")+'</label><input type="text" disabled placeholder="'+
+      L("Type here…","在這裡打字…")+'">'+
+      (previewReveal?'<div class="correct-banner">✅ '+L("Correct answer: ","正確答案：")+
+        "<b>"+esc(cleanAccepted(q.accepted).join(" / "))+"</b>"+
+        (q.answerZh?'<span class="count-zh" lang="zh-Hant">'+esc(q.answerZh)+"</span>":"")+"</div>":"")+"</div>";
+  }else{
+    body='<div class="card qcard">'+questionHTML(q,s,{revealed:previewReveal,hintShown:previewHint,hintButton:"previewHint"})+picHTML(q.image)+"</div>"+
+      '<div class="answers">'+q.options.map(function(text,i){
+        var cls="ans c"+i;
+        if(previewReveal&&i===q.correct)cls+=" right";
+        else if(previewReveal&&i===previewPick)cls+=" wrongpick";
+        else if(previewReveal)cls+=" dim";
+        else if(i===previewPick)cls+=" picked";
+        return '<button class="'+cls+'" data-preview-ans="'+i+'">'+SHAPES[i]+
+          answerTextHTML(text,(q.optionsZh&&q.optionsZh[i])||"",showZh)+"</button>"}).join("")+"</div>"+
+      (previewReveal?'<p class="small muted" style="text-align:center;margin-top:12px">'+
+        (previewPick===q.correct?L("Correct! 🎉","答對了！🎉"):L("The green outline is the correct answer.","綠框是正確答案。"))+"</p>":"");
+  }
+  return '<button class="backlink" id="previewBack">← '+L("Back to editor","回出題區")+"</button>"+
+   '<div class="section-head"><h2>📱 '+L("Preview as student","以學生畫面預覽")+'</h2><p class="muted">'+
+   P("Exactly what a phone sees — English first, Chinese below. Tap an answer, try the hint, then reveal to check.",
+     "這就是手機上看到的畫面——英文在上、中文在下。可以點選答案、試中文提示，再公布答案檢查。")+"</p></div>"+
+   '<div class="btnrow" style="max-width:720px;margin:14px auto 0">'+
+   '<button class="btn ghost" id="previewPrev"'+(previewIdx<=0?" disabled":"")+">← "+L("Previous","上一題")+"</button>"+
+   '<span class="pill" style="align-self:center">'+L("Question ","第 ")+(previewIdx+1)+" / "+total+L(""," 題")+"</span>"+
+   '<button class="btn ghost" id="previewNext"'+(previewIdx>=total-1?" disabled":"")+">"+L("Next","下一題")+" →</button></div>"+
+   '<div class="preview-phone">'+body+"</div>"+
+   '<div class="btnrow" style="max-width:720px;margin:16px auto 0">'+
+   (s.readingCountdown!==false?'<button class="btn ghost" id="previewRead">⏳ '+
+     L("Replay reading countdown","重播閱讀倒數")+"</button>":"")+
+   '<button class="btn accent" id="previewRevealBtn">'+
+     (previewReveal?L("Hide answer","隱藏答案"):L("Reveal answer","公布答案"))+"</button></div>"+
+   '<p class="small muted" style="text-align:center;margin-top:10px">'+
+   esc(settingsSummary(s))+" · "+(q.seconds>0?q.seconds:s.seconds)+"s · "+q.points+" pts</p>";
+}
+function bindPreview(){
+  function reset(){previewPick=-1;previewHint=false;previewReveal=false;previewReading=0;stopPreviewTimer()}
+  $("#previewBack").addEventListener("click",function(){
+    stopPreviewTimer();editIdx=previewIdx;screen="editor";render()});
+  var prev=$("#previewPrev"),next=$("#previewNext");
+  if(prev)prev.addEventListener("click",function(){if(previewIdx>0){previewIdx--;reset();render()}});
+  if(next)next.addEventListener("click",function(){
+    if(previewIdx<quiz.questions.length-1){previewIdx++;reset();render()}});
+  var hint=$("#previewHint");
+  if(hint)hint.addEventListener("click",function(){previewHint=true;render()});
+  $$("[data-preview-ans]").forEach(function(b){b.addEventListener("click",function(){
+    if(previewReveal)return;
+    previewPick=parseInt(b.getAttribute("data-preview-ans"),10);jingle("pop");render()})});
+  $("#previewRevealBtn").addEventListener("click",function(){
+    previewReveal=!previewReveal;previewReading=0;stopPreviewTimer();render()});
+  var read=$("#previewRead");
+  if(read)read.addEventListener("click",function(){
+    reset();previewReading=3;render();
+    stopPreviewTimer();
+    previewTimer=setInterval(function(){
+      previewReading--;
+      if(previewReading<=0){previewReading=0;stopPreviewTimer();
+        if(screen==="preview")render();return}
+      var el=$("#previewReadNum");if(el)el.textContent=previewReading;
+      jingle("tick");
+    },1000);
+  });
 }
 /* ============ HOST: room lifecycle ============ */
 function createLiveRoom(base){
@@ -2082,7 +2524,8 @@ function openHostRoom(snapshot,base){
     link:link,qrSvg:makeQrSvg(link),brokers:0,syncError:false,
     quiz:snapshot,settings:snapshot.settings,
     questions:prepareSessionQuestions(snapshot),
-    phase:"lobby",idx:0,startedAt:0,deadline:0,players:[],seq:1,
+    phase:"lobby",idx:0,startedAt:0,deadline:0,readingEndsAt:0,
+    paused:false,pausedAt:0,players:[],seq:1,
     kickedIds:{},timer:null,revealTimeout:null,heartbeat:null,
     presenceTimer:null,celebrated:false,ended:false,lastFullToastAt:0};
   connectHostPool();
@@ -2233,7 +2676,7 @@ function handleHostInbox(msg){
   }
 }
 function maybeAutoReveal(){
-  if(!liveHost||liveHost.phase!=="question")return;
+  if(!liveHost||liveHost.phase!=="question"||liveHost.paused)return;
   var connected=liveHost.players.filter(function(p){return p.connected});
   if(!connected.length)return;
   var allAnswered=connected.every(function(p){return !!p.answers[liveHost.idx]});
@@ -2246,15 +2689,54 @@ function maybeAutoReveal(){
   }
 }
 function hostStartQuestion(idx){
-  liveHost.idx=idx;liveHost.phase="question";liveHost.celebrated=false;
+  liveHost.idx=idx;liveHost.celebrated=false;
+  liveHost.paused=false;liveHost.pausedAt=0;
   var q=liveHost.questions[idx];
-  liveHost.startedAt=Date.now()+700;
+  if(liveHost.settings.readingCountdown!==false){
+    liveHost.phase="reading";
+    liveHost.readingEndsAt=Date.now()+3000;
+    liveHost.startedAt=liveHost.readingEndsAt;
+  }else{
+    liveHost.phase="question";
+    liveHost.readingEndsAt=0;
+    liveHost.startedAt=Date.now()+700;
+  }
   liveHost.deadline=liveHost.settings.timerOn?liveHost.startedAt+q.seconds*1000:0;
   broadcastState();
   screen="hostQ";render();
 }
+function hostBeginAnswering(){
+  if(!liveHost||liveHost.phase!=="reading"||liveHost.paused)return;
+  var q=liveHost.questions[liveHost.idx];
+  liveHost.phase="question";liveHost.readingEndsAt=0;
+  liveHost.startedAt=Date.now();
+  liveHost.deadline=liveHost.settings.timerOn?liveHost.startedAt+q.seconds*1000:0;
+  broadcastState();
+  screen="hostQ";render();
+}
+function hostTogglePause(){
+  if(!liveHost||(liveHost.phase!=="question"&&liveHost.phase!=="reading"))return;
+  if(!liveHost.paused){
+    liveHost.paused=true;liveHost.pausedAt=Date.now();
+    if(liveHost.revealTimeout){clearTimeout(liveHost.revealTimeout);
+      liveHost.revealTimeout=null}
+    setMusic(null);
+  }else{
+    var shift=Date.now()-liveHost.pausedAt;
+    liveHost.startedAt+=shift;
+    if(liveHost.deadline)liveHost.deadline+=shift;
+    if(liveHost.readingEndsAt)liveHost.readingEndsAt+=shift;
+    liveHost.paused=false;liveHost.pausedAt=0;
+  }
+  broadcastState();
+  screen="hostQ";render();
+  if(!liveHost.paused)maybeAutoReveal();
+}
 function hostRevealNow(){
-  if(!liveHost||!revealRoom(liveHost))return;
+  if(!liveHost)return;
+  liveHost.paused=false;liveHost.pausedAt=0;liveHost.readingEndsAt=0;
+  if(liveHost.phase==="reading")liveHost.phase="question";
+  if(!revealRoom(liveHost))return;
   if(liveHost.timer){clearInterval(liveHost.timer);liveHost.timer=null}
   if(liveHost.revealTimeout){clearTimeout(liveHost.revealTimeout);
     liveHost.revealTimeout=null}
@@ -2279,6 +2761,7 @@ function hostPlayAgain(){
   });
   liveHost.questions=prepareSessionQuestions(liveHost.quiz);
   liveHost.phase="lobby";liveHost.idx=0;liveHost.startedAt=0;liveHost.deadline=0;
+  liveHost.readingEndsAt=0;liveHost.paused=false;liveHost.pausedAt=0;
   liveHost.celebrated=false;
   broadcastState();screen="hostLobby";render();
   toast(L("New game ready — same room, same QR code!",
@@ -2312,11 +2795,11 @@ function boardHTML(list,start){
   start=start||0;
   return '<div class="board">'+list.map(function(p,i){
     var rank=start+i+1;
-    var hot=(p.streak||0)>=2;
-    return '<div class="board-row'+(p.me?" me":"")+(hot?" onfire":"")+'"><span class="rank">'+(rank===1?"👑":rank)+"</span>"+
-      charSVG(p.char,"av",p.outfit)+'<span class="nm">'+fireNameHTML(p.name,p.streak||0)+(p.me?" ★":"")+
+    var streak=p.streak||0;
+    return '<div class="board-row'+(p.me?" me":"")+(streak>=5?" onfire":"")+'"><span class="rank">'+(rank===1?"👑":rank)+"</span>"+
+      charSVG(p.char,"av",p.outfit)+'<span class="nm">'+esc(p.name)+(p.me?" ★":"")+
       (p.connected===false?' <span class="offline-tag">'+L("offline","離線")+"</span>":"")+"</span>"+
-      (hot?'<span class="streak-n">'+flameSVG(false)+p.streak+"</span>":"")+
+      (streak>=2?'<span class="streak-n'+(streak===2?" spark-n":"")+'">'+streakIconHTML(streak)+streak+"</span>":"")+
       '<span class="sc">'+p.score+"</span></div>";
   }).join("")+"</div>";
 }
@@ -2328,11 +2811,12 @@ function podiumHTML(list){
   return '<div class="podium">'+order.map(function(p){
     var c=cls[p.id]||"p3";
     return '<div class="pod '+c+'">'+(c==="p1"?'<div class="crown">👑</div>':"")+charSVG(p.char,"av",p.outfit)+
-      '<div class="nm">'+fireNameHTML(p.name,p.streak||0)+((p.streak||0)>=2?flameSVG(false):"")+(p.me?" ★":"")+'</div><div class="sc">'+p.score+(LANG==="zh"?" 分":" pts")+"</div>"+
+      '<div class="nm">'+esc(p.name)+((p.streak||0)>=2?streakIconHTML(p.streak):"")+(p.me?" ★":"")+'</div><div class="sc">'+p.score+(LANG==="zh"?" 分":" pts")+"</div>"+
       '<div class="block">'+medal[c]+" "+num[c]+"</div></div>";
   }).join("")+"</div>";
 }
 function confettiBurst(){
+  if(reduceMotionOn())return;
   var cv=$("#confetti"),ctx=cv.getContext("2d");
   cv.width=window.innerWidth;cv.height=window.innerHeight;
   var colors=["#6d28d9","#14b8a6","#e4573d","#f2b01e","#d9469f","#9b4dca"],pieces=[];
@@ -2452,39 +2936,78 @@ function bindHostLobby(){
 }
 function viewHostQ(){
   var q=liveHost.questions[liveHost.idx],s=liveHost.settings;
-  return hostHeadHTML()+
-   (s.timerOn?'<div class="timerbar" id="hTimerBar"><i id="hTimerFill" style="width:100%"></i></div>'+
-     '<p class="small muted" style="text-align:right;font-weight:800"><span id="hTimerNum">'+q.seconds+"</span>s</p>":"")+
-   '<div class="card qcard"><p class="qtext">'+esc(q.text)+"</p>"+picHTML(q.image)+"</div>"+
-   (q.type==="type"
-     ?'<div class="card type-host-card"><p class="type-big">✍️ '+L("Type the answer!","打字作答！")+"</p>"+
+  var reading=liveHost.phase==="reading";
+  var showZh=translationShown(s,false,false);
+  var readLeft=reading?Math.max(1,Math.ceil(
+    ((liveHost.paused?liveHost.pausedAt:Date.now())<liveHost.readingEndsAt
+      ?liveHost.readingEndsAt-(liveHost.paused?liveHost.pausedAt:Date.now()):0)/1000)):0;
+  var answers="";
+  if(reading){
+    answers='<div class="reading-hidden">'+[0,1,2,3].map(function(i){
+      return '<div class="ans c'+i+'" role="presentation">'+SHAPES[i]+
+        '<span class="ans-text"><span class="ans-en">•••</span></span></div>'}).join("")+"</div>";
+  }else if(q.type==="type"){
+    answers='<div class="card type-host-card"><p class="type-big">✍️ '+L("Type the answer!","打字作答！")+"</p>"+
       '<p class="muted">'+P("Students type on their phones — one answer each. The correct answer stays hidden until you reveal it.",
-        "學生在手機上打字，每人一次。公布前不會顯示正確答案。")+"</p></div>"
-     :'<div class="answers">'+q.options.map(function(text,i){
-        return '<div class="ans c'+i+'" role="presentation">'+SHAPES[i]+"<span>"+esc(text)+"</span></div>"}).join("")+"</div>")+
+        "學生在手機上打字，每人一次。公布前不會顯示正確答案。")+"</p></div>";
+  }else{
+    answers='<div class="answers">'+q.options.map(function(text,i){
+      return '<div class="ans c'+i+'" role="presentation">'+SHAPES[i]+
+        answerTextHTML(text,(q.optionsZh&&q.optionsZh[i])||"",showZh)+"</div>"}).join("")+"</div>";
+  }
+  return hostHeadHTML()+
+   (s.timerOn&&!reading?'<div class="timerbar" id="hTimerBar"><i id="hTimerFill" style="width:100%"></i></div>'+
+     '<p class="small muted" style="text-align:right;font-weight:800"><span id="hTimerNum">'+q.seconds+"</span>s</p>":"")+
+   (liveHost.paused?'<div class="paused-banner">⏸ '+L("Paused — timer stopped","已暫停，計時停止")+"</div>":"")+
+   '<div class="card qcard">'+
+     (reading?'<p class="small muted" style="font-weight:900">'+L("Read the question… answers in","先讀題目…答案倒數")+
+       '</p><p class="reading-count" id="hReadNum">'+readLeft+"</p>":"")+
+     questionHTML(q,s,{})+picHTML(q.image)+
+     (q.textZh&&s.translationMode==="hint"
+       ?'<p class="small muted" style="margin-top:10px">'+
+         P("Chinese hint: students tap 中文提示 on their phones.","中文提示：學生在手機上點「中文提示」查看。")+"</p>":"")+
+   "</div>"+answers+
    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">'+L("Who has answered","誰已作答")+'</h3>'+
      '<div class="chip-row" id="answeredChips">'+answeredChipsHTML()+"</div></div>"+
-   '<div class="btnrow" style="max-width:720px;margin:16px auto 0">'+
-     '<button class="btn pink big" id="hostReveal">'+L("Reveal answer","公布答案")+"</button>"+
+   '<div class="btnrow" style="max-width:860px;margin:16px auto 0">'+
+     (reading?'<button class="btn accent big" id="hostSkipReading">'+L("Start answering now","立刻開始作答")+"</button>":"")+
+     '<button class="btn ghost big" id="hostPause">'+
+       (liveHost.paused?L("▶ Resume","▶ 繼續"):L("⏸ Pause","⏸ 暫停"))+"</button>"+
+     '<button class="btn pink big" id="hostReveal">'+L("End question & reveal","結束本題並公布")+"</button>"+
      '<button class="btn ghost" id="hostEndEarly">'+L("End game → podium","結束遊戲 → 頒獎台")+"</button></div>";
 }
 function bindHostQ(){
   var s=liveHost.settings;
-  if(s.music)setMusic("question");else setMusic(null);
+  if(s.music&&!liveHost.paused)setMusic(liveHost.phase==="reading"?"lobby":"question");
+  else setMusic(null);
   $("#hostReveal").addEventListener("click",function(){ensureAudio();hostRevealNow()});
+  $("#hostPause").addEventListener("click",function(){ensureAudio();hostTogglePause()});
+  var skip=$("#hostSkipReading");
+  if(skip)skip.addEventListener("click",function(){ensureAudio();hostBeginAnswering()});
   $("#hostEndEarly").addEventListener("click",function(){
     if(liveHost.timer){clearInterval(liveHost.timer);liveHost.timer=null}
+    liveHost.paused=false;liveHost.readingEndsAt=0;
+    if(liveHost.phase==="reading")liveHost.phase="question";
     if(liveHost.phase==="question")revealRoom(liveHost);
     hostShowPodium();
   });
   if(liveHost.timer)clearInterval(liveHost.timer);
   var lastTick=99;
   liveHost.timer=setInterval(function(){
-    if(!liveHost||liveHost.phase!=="question"){
+    if(!liveHost||(liveHost.phase!=="question"&&liveHost.phase!=="reading")){
       if(liveHost&&liveHost.timer){clearInterval(liveHost.timer);liveHost.timer=null}
       return;
     }
     updateHostAnswerUI();
+    if(liveHost.paused)return;
+    if(liveHost.phase==="reading"){
+      var rleft=liveHost.readingEndsAt-Date.now();
+      var rsecs=Math.max(0,Math.ceil(rleft/1000));
+      var rnum=$("#hReadNum");if(rnum)rnum.textContent=Math.max(1,rsecs);
+      if(rsecs<=3&&rsecs>=1&&rsecs!==lastTick){lastTick=rsecs;jingle("tick")}
+      if(rleft<=0)hostBeginAnswering();
+      return;
+    }
     if(s.timerOn&&liveHost.deadline){
       var total=liveHost.deadline-liveHost.startedAt;
       var left=liveHost.deadline-Date.now();
@@ -2508,6 +3031,7 @@ function viewHostReveal(){
     var gmax=Math.max(1,Math.max.apply(null,groups.map(function(g){return g.count}).concat([0])));
     body='<div class="correct-banner">✅ '+L("Correct answer: ","正確答案：")+
       "<b>"+esc(q.accepted.join(" / "))+"</b>"+
+      (q.answerZh?'<span class="count-zh" lang="zh-Hant">'+esc(q.answerZh)+"</span>":"")+
       (q.closeSpelling?'<br><span class="small">'+P("Close spelling was accepted (one-letter typo, 5+ letters).","已接受接近拼字（5 個字母以上錯一個字母也算對）。")+"</span>":"")+
       "</div>"+
       (groups.length?'<div class="count-bars">'+groups.map(function(g){
@@ -2521,12 +3045,13 @@ function viewHostReveal(){
     var counts=answerCounts(liveHost,liveHost.idx);
     var max=Math.max(1,Math.max.apply(null,counts));
     body='<div class="count-bars">'+q.options.map(function(text,i){
-      return '<div class="count-row"><span style="min-width:26px">'+(i===q.correct?"✅":"")+'</span><span style="flex:0 1 220px">'+esc(text)+'</span>'+
+      return '<div class="count-row"><span style="min-width:26px">'+(i===q.correct?"✅":"")+'</span><span style="flex:0 1 260px">'+esc(text)+
+       ((q.optionsZh&&q.optionsZh[i])?'<span class="count-zh" lang="zh-Hant">'+esc(q.optionsZh[i])+"</span>":"")+'</span>'+
        '<span class="bar"><i style="width:'+Math.round(counts[i]/max*100)+'%;background:var(--'+["a","b","c","d"][i]+')"></i></span><span>'+counts[i]+"</span></div>";
     }).join("")+"</div>";
   }
   return hostHeadHTML()+
-   '<div class="card qcard"><p class="qtext">'+esc(q.text)+"</p>"+picHTML(q.image)+body+"</div>"+
+   '<div class="card qcard">'+questionHTML(q,liveHost.settings,{revealed:true})+picHTML(q.image)+body+"</div>"+
    (liveHost.settings.leaderboard&&top.length
      ?'<div class="card" style="margin-top:16px"><h2 style="text-align:center">🏆 '+L("Top 5","前五名")+"</h2>"+boardHTML(top)+"</div>":"")+
    '<div class="btnrow" style="max-width:640px;margin:18px auto 0">'+
@@ -2569,11 +3094,12 @@ function viewHostPodium(){
    "<h3>"+L("Question summary","每題統計")+"</h3>"+
    '<div class="count-bars">'+stats.map(function(st,i){
       return '<div class="count-row"><span style="min-width:44px">Q'+(i+1)+'</span>'+
-       '<span style="flex:0 1 300px" class="small">'+esc(liveHost.questions[i].text)+'</span>'+
+       '<span style="flex:0 1 300px" class="small">'+esc(liveHost.questions[i].text)+
+       (liveHost.questions[i].textZh?'<span class="count-zh" lang="zh-Hant">'+esc(liveHost.questions[i].textZh)+"</span>":"")+'</span>'+
        '<span class="bar"><i style="width:'+st.rate+'%;background:var(--purple)"></i></span>'+
        "<span>"+st.correct+" / "+list.length+" ("+st.rate+"%)</span></div>";
     }).join("")+"</div>"+
-   '<div class="btnrow"><button class="btn accent big" id="hostCsv">⬇ '+L("Download scores CSV","下載成績 CSV")+"</button>"+
+   '<div class="btnrow"><button class="btn accent big" id="hostCsv">⬇ '+L("Download detailed CSV","下載詳細成績 CSV")+"</button>"+
    '<button class="btn big" id="hostPlayAgain">↻ '+L("Play again (same room)","再玩一次（同一房間）")+"</button>"+
    '<button class="btn ghost big" id="hostCloseRoom2">'+L("Close room & back to editor","關閉房間，回出題區")+"</button></div></div>";
 }
@@ -2583,7 +3109,7 @@ function bindHostPodium(){
   $("#hostCsv").addEventListener("click",function(){
     download((liveHost.quiz.title||"ecam-quiz").replace(/[^\w\u4e00-\u9fff-]+/g,"-")+"-scores.csv",
       buildResultsCsv(liveHost),"text/csv;charset=utf-8");
-    toast(L("Scores CSV downloaded!","成績 CSV 已下載！"))});
+    toast(L("Detailed CSV downloaded — every student, every question!","詳細 CSV 已下載，含每位學生每一題！"))});
   $("#hostPlayAgain").addEventListener("click",function(){ensureAudio();hostPlayAgain()});
   $("#hostCloseRoom2").addEventListener("click",function(){hostCloseRoom(true)});
 }
@@ -2600,7 +3126,8 @@ function startStudentSession(code){
     connected:false,ended:"",detail:"",lastSeq:-1,lastMsgAt:0,
     joinTimer:null,answerTimer:null,pingTimer:null,staleTimer:null,
     notFoundTimer:null,timer:null,pendingPick:-1,pendingText:null,pendingAnswer:null,
-    lastPhase:"",lastIdx:-1,celebratedKey:"",joinStartedAt:0};
+    lastPhase:"",lastIdx:-1,celebratedKey:"",joinStartedAt:0,
+    offset:0,hintIdx:-1,draftText:""};
   screen="studentJoin";render();
   connectStudent();
 }
@@ -2725,6 +3252,7 @@ function handleStudentData(msg){
   }
   if(msg.type!=="state")return;
   if(roomRaw(msg.room||msg.pin)!==st.roomRaw)return;
+  if(msg.serverNow)st.offset=msg.serverNow-Date.now();
   var seq=msg.seq||0;
   if(seq<st.lastSeq)return; /* stale retained copy from another broker */
   var sameSeq=seq===st.lastSeq&&st.state;
@@ -2765,6 +3293,7 @@ function handleStudentData(msg){
     return;
   }
   if(msg.phase!==prevPhase||msg.idx!==prevIdx){
+    if(msg.idx!==prevIdx){st.hintIdx=-1;st.draftText=""}
     st.pendingPick=-1;st.pendingAnswer=null;
     if(msg.idx!==prevIdx||(msg.phase==="question"&&prevPhase!=="question"))
       st.pendingText=null;
@@ -2777,7 +3306,8 @@ function handleStudentData(msg){
   }
   var musicOn=msg.settings&&msg.settings.music;
   if(st.joined){
-    if(msg.phase==="question")setMusic(musicOn?"question":null);
+    if(msg.paused)setMusic(null);
+    else if(msg.phase==="question")setMusic(musicOn?"question":null);
     else setMusic(musicOn?"lobby":null);
   }
   if(msg.phase==="reveal"&&prevPhase!=="reveal"&&msg.you&&msg.you.result)
@@ -2976,12 +3506,15 @@ function bindStudentJoin(){
 function studentHeadHTML(state){
   var you=state.you||{name:player.name,char:player.char,outfit:player.outfit,score:0,streak:0};
   return '<div class="game-head"><span class="pill">'+
-    (state.phase==="lobby"?L("Lobby","大廳"):L("Question ","第 ")+(state.idx+1)+" / "+state.total+L(""," 題"))+"</span>"+
+    (state.phase==="lobby"?L("Lobby","大廳"):state.phase==="reading"?L("Get ready…","準備…"):
+      L("Question ","第 ")+(state.idx+1)+" / "+state.total+L(""," 題"))+"</span>"+
    '<div class="progress"><i style="width:'+(state.total?Math.round(state.idx/state.total*100):0)+'%"></i></div>'+
-   '<span class="pill'+(you.streak>=2?" onfire":"")+'">'+charSVG(you.char,"",you.outfit)+
-     fireNameHTML(you.name,you.streak)+(you.streak>=2?flameSVG(false):"")+"</span>"+
+   '<span class="pill'+(you.streak>=3?" onfire":"")+'">'+charSVG(you.char,"",you.outfit)+
+     fireNameHTML(you.name,you.streak)+(you.streak>=3?streakIconHTML(you.streak):"")+"</span>"+
    '<span class="pill">⭐ '+you.score+"</span>"+
-   (you.streak>=2?'<span class="pill streak-pill">'+flameSVG(false)+you.streak+" "+L("streak","連對")+"</span>":"")+"</div>";
+   (you.streak===2?'<span class="pill spark-pill">'+sparkSVG()+"2 "+L("streak","連對")+"</span>"
+    :you.streak>=3?'<span class="pill streak-pill'+(you.streak>=5?" mega":"")+'">'+
+      streakIconHTML(you.streak)+you.streak+" "+L("streak","連對")+"</span>":"")+"</div>";
 }
 function viewStudentLive(){
   var st=liveStudent,state=st.state;
@@ -3005,14 +3538,37 @@ function viewStudentLive(){
       '<div class="btnrow" style="max-width:360px;margin:20px auto 0"><button class="btn ghost" id="studentLeave">'+L("Leave room","離開房間")+"</button></div>"+
       "</div>";
   }
-  if(state.phase==="question"&&state.question){
+  if((state.phase==="question"||state.phase==="reading")&&state.question){
     var q=state.question;
+    var reading=state.phase==="reading";
+    var hintShown=st.hintIdx===state.idx;
+    var showZh=translationShown(state.settings,false,hintShown);
+    var qCard='<div class="card qcard">'+
+      (reading?'<p class="small muted" style="font-weight:900">'+
+        L("Read the question… answers in","先讀題目…答案倒數")+
+        '</p><p class="reading-count" id="sReadNum">'+
+        Math.max(1,Math.ceil(((state.paused?state.pausedAt:Date.now()+(st.offset||0))<state.readingEndsAt
+          ?state.readingEndsAt-(state.paused?state.pausedAt:Date.now()+(st.offset||0)):0)/1000))+"</p>":"")+
+      questionHTML(q,state.settings,{hintShown:hintShown,hintButton:"hintBtn"})+
+      picHTML(q.image)+"</div>";
+    if(reading){
+      return head+
+       (state.paused?'<div class="paused-banner">⏸ '+L("Paused by your teacher","老師暫停了")+"</div>":"")+
+       qCard+
+       '<div class="reading-hidden">'+[0,1,2,3].map(function(i){
+         return '<div class="ans c'+i+'" role="presentation">'+SHAPES[i]+
+           '<span class="ans-text"><span class="ans-en">•••</span></span></div>'}).join("")+"</div>"+
+       '<p class="small muted" style="text-align:center;margin-top:12px">'+
+         P("Think first — answers appear when the countdown ends.","先想一想，倒數結束後答案就會出現。")+"</p>";
+    }
     var isType=q.type==="type";
     var picked=you.pick>=0?you.pick:st.pendingPick;
     var answered=isType?(you.pick>=0||st.pendingText!=null):picked>=0;
+    var locked=answered||state.paused;
     var ans=isType?"":q.options.map(function(text,i){
       return '<button class="ans c'+i+(answered&&i!==picked?" dim":"")+(answered&&i===picked?" picked":"")+
-        '" data-ans="'+i+'"'+(answered?" disabled":"")+">"+SHAPES[i]+"<span>"+esc(text)+"</span></button>";
+        '" data-ans="'+i+'"'+(locked?" disabled":"")+">"+SHAPES[i]+
+        answerTextHTML(text,(q.optionsZh&&q.optionsZh[i])||"",showZh)+"</button>";
     }).join("");
     var typeBody="";
     if(isType&&!answered){
@@ -3021,8 +3577,10 @@ function viewStudentLive(){
          L("Type your answer","輸入你的答案")+"</label>"+
        '<input type="text" id="typeInput" maxlength="80" autocomplete="off" '+
          'autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" '+
-         'placeholder="'+L("Type here…","在這裡打字…")+'">'+
-       '<button class="btn accent big" type="submit" style="width:100%;margin-top:12px">'+
+         'value="'+esc(st.draftText||"")+'"'+(state.paused?" disabled":"")+
+         ' placeholder="'+L("Type here…","在這裡打字…")+'">'+
+       '<button class="btn accent big" type="submit" style="width:100%;margin-top:12px"'+
+         (state.paused?" disabled":"")+">"+
          L("Submit answer","送出答案")+"</button>"+
        '<p class="small muted" style="margin-top:8px">'+
          P("One answer only — check your spelling before you submit!","只能送出一次，送出前檢查拼字！")+"</p></form>";
@@ -3030,7 +3588,8 @@ function viewStudentLive(){
     return head+
      (state.settings.timerOn?'<div class="timerbar" id="sTimerBar"><i id="sTimerFill" style="width:100%"></i></div>'+
        '<p class="small muted" style="text-align:right;font-weight:800"><span id="sTimerNum">'+q.seconds+"</span>s</p>":"")+
-     '<div class="card qcard"><p class="qtext">'+esc(q.text)+"</p>"+picHTML(q.image)+"</div>"+
+     (state.paused?'<div class="paused-banner">⏸ '+L("Paused by your teacher — timer stopped","老師暫停了，計時停止")+"</div>":"")+
+     qCard+
      (isType?typeBody:'<div class="answers">'+ans+"</div>")+
      (answered?'<div class="notice info" style="text-align:center"><b>'+
         L("Answer locked in!","答案已送出！")+"</b> "+
@@ -3047,18 +3606,21 @@ function viewStudentLive(){
     var typedText=result.text||st.pendingText||"";
     var rank=state.standings?state.standings.findIndex(function(p){return p.id===you.id})+1:0;
     return head+
-     '<div class="card feedback"><div class="big-ico'+(you.streak>=2?" onfire":"")+'">'+charSVG(you.char||player.char,"",you.outfit||player.outfit)+"</div>"+
-     (you.streak>=2?'<div class="onfire-banner">'+flameSVG(true)+'<span class="name-fire">'+esc(you.name)+"</span><span>"+L("is on fire!","火力全開！")+" "+you.streak+" "+L("in a row","連對")+"</span>"+flameSVG(true)+"</div>":"")+
+     '<div class="card feedback"><div class="big-ico'+(you.streak>=3?" onfire":"")+'">'+charSVG(you.char||player.char,"",you.outfit||player.outfit)+"</div>"+
+     (you.streak>=3?'<div class="onfire-banner">'+streakIconHTML(you.streak)+'<span class="name-fire">'+esc(you.name)+"</span><span>"+L("is on fire!","火力全開！")+" "+you.streak+" "+L("in a row","連對")+"</span>"+streakIconHTML(you.streak)+"</div>"
+      :you.streak===2?'<div class="spark-banner">'+sparkSVG()+"<span>"+L("2 in a row — one more to catch fire!","連對 2 題，再一題就著火！")+"</span>"+sparkSVG()+"</div>":"")+
+     '<div style="margin-top:14px">'+questionHTML(rq,state.settings,{revealed:true})+"</div>"+
      "<h2>"+(result.correct?L("Correct! 🎉","答對了！🎉"):result.timeout?L("Time’s up! ⏰","時間到！⏰"):L("Not quite!","差一點！"))+"</h2>"+
      (result.correct?'<p class="points-earned">+'+result.earned+" "+L("points","分")+"</p>"
-       :'<p class="muted" style="font-size:17px">'+P("The correct answer was:","正確答案是：")+' <b>'+esc(correctText)+"</b></p>")+
+       :'<p class="muted" style="font-size:17px">'+P("The correct answer was:","正確答案是：")+' <b>'+esc(correctText)+"</b>"+
+         (rq.answerZh?'<span class="count-zh" lang="zh-Hant" style="font-size:15px">'+esc(rq.answerZh)+"</span>":"")+"</p>")+
      (rq.type==="type"&&typedText
        ?'<p class="muted" style="font-size:17px;margin-top:6px">'+L("You typed: ","你輸入：")+"<b>"+esc(typedText)+"</b></p>":"")+
      (rq.type==="type"&&result.correct&&correctText
        ?'<p class="muted small" style="margin-top:4px">'+P("Accepted: ","可接受答案：")+esc(correctText)+"</p>":"")+
      '<p class="muted" style="margin-top:8px">'+L("Your score: ","你的分數：")+"<b>"+you.score+"</b>"+
        (rank?" · "+L("Rank #","目前第 ")+rank+L(""," 名"):"")+
-       (you.streak>=2?" · "+flameSVG(false)+" "+L("Streak ","連對 ")+you.streak:"")+"</p>"+
+       (you.streak>=2?" · "+streakIconHTML(you.streak)+" "+L("Streak ","連對 ")+you.streak:"")+"</p>"+
      '<p class="muted" style="margin-top:14px">'+P("Waiting for the host…","等待主持人下一步…")+"</p></div>";
   }
   if(state.phase==="board"){
@@ -3074,7 +3636,7 @@ function viewStudentLive(){
     var prank=plist.findIndex(function(p){return p.me})+1;
     var acc=state.total?Math.round((you.correct||0)/state.total*100):0;
     return '<div class="hero" style="padding-top:22px"><h1>'+L("Great game, ","太棒了，")+
-      fireNameHTML(you.name||player.name,you.streak||0)+((you.streak||0)>=2?flameSVG(true):"")+"! 🎉</h1>"+
+      fireNameHTML(you.name||player.name,you.streak||0)+((you.streak||0)>=2?streakIconHTML(you.streak):"")+"! 🎉</h1>"+
      '<p class="tag">'+(prank===1?P("You are the ECAM champion!","你是 ECAM 冠軍！"):
         P("You finished #"+prank+" — keep practicing and climb higher!","你拿到第 "+prank+" 名，繼續練習往上爬！"))+"</p></div>"+
      reconnectBannerHTML()+
@@ -3084,7 +3646,7 @@ function viewStudentLive(){
        '<div class="stat"><b>'+(you.score||0)+'</b><span>'+L("Total points","總分")+'</span></div>'+
        '<div class="stat"><b>'+(you.correct||0)+" / "+state.total+'</b><span>'+L("Correct","答對題數")+'</span></div>'+
        '<div class="stat"><b>'+acc+'%</b><span>'+L("Accuracy","正確率")+'</span></div>'+
-       '<div class="stat"><b>'+flameSVG(true)+' '+(you.bestStreak||0)+'</b><span>'+L("Best streak","最高連對")+'</span></div>'+
+       '<div class="stat"><b>'+streakIconHTML(you.bestStreak||0)+' '+(you.bestStreak||0)+'</b><span>'+L("Best streak","最高連對")+'</span></div>'+
      "</div>"+
      '<p class="muted" style="text-align:center;margin-top:14px">'+P("Stay here — the host may play again in the same room.","先留在這裡，主持人可能會在同一房間再玩一次。")+"</p>"+
      '<div class="btnrow" style="max-width:360px;margin:14px auto 0"><button class="btn ghost" id="studentLeave">'+L("Leave room","離開房間")+"</button></div></div>";
@@ -3096,13 +3658,18 @@ function bindStudentLive(){
   var leave=$("#studentLeave");
   if(leave)leave.addEventListener("click",studentLeave);
   if(!state)return;
+  var hint=$("#hintBtn");
+  if(hint)hint.addEventListener("click",function(){
+    var ti=$("#typeInput");if(ti)st.draftText=ti.value;
+    st.hintIdx=st.state.idx;jingle("pop");render()});
   var typeForm=$("#typeForm");
   if(typeForm){
     var typeInput=$("#typeInput");
-    if(typeInput){try{typeInput.focus({preventScroll:true})}catch(e){typeInput.focus()}}
+    if(typeInput){try{typeInput.focus({preventScroll:true})}catch(e){typeInput.focus()}
+      typeInput.addEventListener("input",function(){st.draftText=typeInput.value})}
     typeForm.addEventListener("submit",function(e){
       e.preventDefault();
-      if(!st.state||st.state.phase!=="question")return;
+      if(!st.state||st.state.phase!=="question"||st.state.paused)return;
       if((st.state.you&&st.state.you.pick>=0)||st.pendingText!=null)return;
       var val=typeInput.value.trim().slice(0,80);
       if(!val){
@@ -3123,7 +3690,7 @@ function bindStudentLive(){
     });
   }
   $$("[data-ans]").forEach(function(b){b.addEventListener("click",function(){
-    if(!st.state||st.state.phase!=="question")return;
+    if(!st.state||st.state.phase!=="question"||st.state.paused)return;
     if((st.state.you&&st.state.you.pick>=0)||st.pendingPick>=0||st.pendingText!=null)return;
     st.pendingPick=parseInt(b.getAttribute("data-ans"),10);
     st.pendingAnswer={idx:st.state.idx,pick:st.pendingPick};
@@ -3138,6 +3705,20 @@ function bindStudentLive(){
     render();
   })});
   if(st.timer){clearInterval(st.timer);st.timer=null}
+  if(state.phase==="reading"&&state.readingEndsAt){
+    var readTick=99;
+    st.timer=setInterval(function(){
+      if(!liveStudent||!liveStudent.state||liveStudent.state.phase!=="reading"){
+        if(liveStudent&&liveStudent.timer){clearInterval(liveStudent.timer);liveStudent.timer=null}
+        return;
+      }
+      var rs=liveStudent.state;
+      var rnow=rs.paused?rs.pausedAt:Date.now()+(liveStudent.offset||0);
+      var rsecs=Math.max(0,Math.ceil((rs.readingEndsAt-rnow)/1000));
+      var rnum=$("#sReadNum");if(rnum)rnum.textContent=Math.max(1,rsecs);
+      if(!rs.paused&&rsecs<=3&&rsecs>=1&&rsecs!==readTick){readTick=rsecs;jingle("tick")}
+    },140);
+  }
   if(state.phase==="question"&&state.settings.timerOn&&state.deadline){
     var lastTick=99;
     st.timer=setInterval(function(){
@@ -3147,13 +3728,13 @@ function bindStudentLive(){
       }
       var s=liveStudent.state;
       var total=s.deadline-s.startedAt;
-      var left=s.deadline-(Date.now()+(liveStudent.offset||0));
+      var left=s.deadline-(s.paused?s.pausedAt:Date.now()+(liveStudent.offset||0));
       var fill=$("#sTimerFill"),num=$("#sTimerNum"),bar=$("#sTimerBar");
       if(fill)fill.style.width=Math.max(0,Math.min(100,left/total*100))+"%";
       var secs=Math.max(0,Math.ceil(left/1000));
       if(num)num.textContent=secs;
       if(bar)bar.classList.toggle("low",left<5000);
-      if(secs<=5&&secs>=1&&secs!==lastTick){lastTick=secs;jingle("tick")}
+      if(!s.paused&&secs<=5&&secs>=1&&secs!==lastTick){lastTick=secs;jingle("tick")}
     },120);
   }
 }
@@ -3172,7 +3753,7 @@ function bindStudentEnded(){
 }
 /* ============ render dispatcher & init ============ */
 var lastScreen="";
-var HOST_SCREENS={editor:1,hostLobby:1,hostQ:1,hostReveal:1,hostBoard:1,
+var HOST_SCREENS={editor:1,preview:1,hostLobby:1,hostQ:1,hostReveal:1,hostBoard:1,
   hostPodium:1};
 function render(){
   /* Host studio and host screens sit behind the device login. */
@@ -3181,7 +3762,7 @@ function render(){
     screen="login";
   }
   var views={home:[viewHome,bindHome],login:[viewLogin,bindLogin],
-    editor:[viewEditor,bindEditor],
+    editor:[viewEditor,bindEditor],preview:[viewPreview,bindPreview],
     hostLobby:[viewHostLobby,bindHostLobby],hostQ:[viewHostQ,bindHostQ],
     hostReveal:[viewHostReveal,bindHostReveal],hostBoard:[viewHostBoard,bindHostBoard],
     hostPodium:[viewHostPodium,bindHostPodium],
@@ -3191,12 +3772,14 @@ function render(){
   var pair=views[screen]||views.home;
   $("#app").innerHTML=pair[0]();
   pair[1]();
+  applyMotionSetting();
+  fitLongText();
   updateAuthUI();
   if(screen!==lastScreen){window.scrollTo(0,0);lastScreen=screen}
 }
 function hostScreenForPhase(){
   if(!liveHost)return "home";
-  return {lobby:"hostLobby",question:"hostQ",reveal:"hostReveal",
+  return {lobby:"hostLobby",reading:"hostQ",question:"hostQ",reveal:"hostReveal",
     board:"hostBoard",podium:"hostPodium"}[liveHost.phase]||"hostLobby";
 }
 function roomCodeFromUrl(){
